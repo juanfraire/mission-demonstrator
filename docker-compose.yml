@@ -1,0 +1,29 @@
+# MISSION D4.6 demonstrator: `docker compose up --build`, then open
+#   http://localhost:7860  Contact Plan Designer with the SARE scenarios
+#   http://localhost:8888  JupyterLab, one notebook per D4.5 model
+#
+# Building the `lab` image downloads the Modest Toolset, whose licence does not
+# permit redistribution: build locally, do not push the image to a public registry.
+services:
+  cpd:
+    build:
+      context: .
+      dockerfile: docker/cpd/Dockerfile
+      args:
+        CPD_REF: main
+    ports:
+      - "7860:7860"
+
+  lab:
+    build:
+      context: .
+      dockerfile: docker/lab/Dockerfile
+      args:
+        CPD_REF: main
+        MODEST_VERSION: v3.1.315-g5c27830737
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./out:/work/out
+    environment:
+      CPD_URL: http://localhost:7860

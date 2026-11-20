@@ -1,0 +1,298 @@
+package SatelliteConstellation
+public
+	
+--- Top-level enclosing the system	
+system Enclosure
+end Enclosure;
+
+--- Defining all systems and their features/ports
+system basicSystem
+features
+    is_alive: out data port bool {Observable => true;};
+    Sat1_data_defect: out data port bool {Default => "false"; Observable => true;};
+    Sat2_data_defect: out data port bool {Default => "false"; Observable => true;};
+    Sat3_data_defect: out data port bool {Default => "false"; Observable => true;};
+    Sat1_GSL_defect: out data port bool {Default => "false"; Observable => true;};
+    Sat2_GSL_defect: out data port bool {Default => "false"; Observable => true;};
+    Sat3_GSL_defect: out data port bool {Default => "false"; Observable => true;};
+    Sat1_ISL_defect: out data port bool {Default => "false"; Observable => true;};
+    Sat2_ISL_defect: out data port bool {Default => "false"; Observable => true;};
+    Sat3_ISL_defect: out data port bool {Default => "false"; Observable => true;};
+    go_to_s1_as_M_S1_data: in data port bool {Default => "false";};
+    go_to_s1_as_M_S2_data: in data port bool {Default => "false";};
+    go_to_s1_as_M_S3_data: in data port bool {Default => "false";};
+    go_to_s2_as_M_S1_data: in data port bool {Default => "false";};
+    go_to_s2_as_M_S2_data: in data port bool {Default => "false";};
+    go_to_s2_as_M_S3_data: in data port bool {Default => "false";};
+    go_to_s3_as_M_S1_data: in data port bool {Default => "false";};
+    go_to_s3_as_M_S2_data: in data port bool {Default => "false";};
+    go_to_s3_as_M_S3_data: in data port bool {Default => "false";};
+end basicSystem;
+
+system Satellite
+    features
+        command_data_from_this_sat: in data port bool {Default => "false";};
+        Master: in data port bool {Default => "false";};
+        data_to_ground: out data port bool {Default => "false";};
+        command_to_other_sat: out data port bool {Default => "false";};
+        data_defect: out data port bool {Default => "false";};
+        GSL_defect: out data port bool {Default => "false";};
+        ISL_defect: out data port bool {Default => "false";};
+end Satellite;
+
+system dataSensor
+    features
+        get_command: in data port bool {Default => "true";};
+        output_data: out data port bool {Default => "true";};
+        defect: out data port bool {Default => "false";};
+end dataSensor;
+
+system Ground
+    features
+        receive_data: in data port bool {Default => "true";};
+        command_data: out data port bool {Default => "true";};
+        data_for_processing: out data port bool {Default => "true"; Observable => true;};
+end Ground;
+
+system Groundstation
+    features
+        receive_data: in data port bool {Default => "true";};
+        command_data: out data port bool {Default => "true";};
+        data_for_processing: out data port bool {Default => "true"; Observable => true;};
+        defect: out data port bool {Default => "false";};
+end Groundstation;
+
+system GSL
+    features
+        get_command_GSL: in data port bool {Default => "true";};
+        output_command: out data port bool {Default => "true";};
+        defect: out data port bool {Default => "false";};
+end GSL;
+
+system ISL
+    features
+        get_command_ISL: in data port bool {Default => "true";};
+        get_command_other_sat: in data port bool {Default =>"false";};
+        output_command: out data port bool {Default => "true";};
+        command_other_sat: out data port bool {Default =>"false";};
+        defect: out data port bool {Default => "false";};
+end ISL;
+
+system Rest
+    features
+        defect: out data port bool {Default => "false";};
+end Rest;
+
+system controller
+    features
+        Sat1_data_defect: in data port bool {Default => "false";};
+        Sat2_data_defect: in data port bool {Default => "false";};
+        Sat3_data_defect: in data port bool {Default => "false";};
+        Sat1_GSL_defect: in data port bool {Default => "false";};
+        Sat2_GSL_defect: in data port bool {Default => "false";};
+        Sat3_GSL_defect: in data port bool {Default => "false";};
+        Sat1_ISL_defect: in data port bool {Default => "false";};
+        Sat2_ISL_defect: in data port bool {Default => "false";};
+        Sat3_ISL_defect: in data port bool {Default => "false";};
+        go_to_s1_as_M_S1_data: out data port bool {Default => "true";};
+        go_to_s1_as_M_S2_data: out data port bool {Default => "true";};
+        go_to_s1_as_M_S3_data: out data port bool {Default => "true";};
+        go_to_s2_as_M_S1_data: out data port bool {Default => "true";};
+        go_to_s2_as_M_S2_data: out data port bool {Default => "true";};
+        go_to_s2_as_M_S3_data: out data port bool {Default => "true";};
+        go_to_s3_as_M_S1_data: out data port bool {Default => "true";};
+        go_to_s3_as_M_S2_data: out data port bool {Default => "true";};
+        go_to_s3_as_M_S3_data: out data port bool {Default => "true";};
+    end controller;
+
+system implementation controller.Imp
+    connections
+        --- Sat1 is Master
+        flow not Sat1_GSL_defect and not Sat1_data_defect -> go_to_s1_as_M_S1_data;
+        flow not Sat1_GSL_defect and Sat1_data_defect and not Sat2_data_defect and not Sat1_ISL_defect and not Sat2_ISL_defect -> go_to_s1_as_M_S2_data;
+        flow not Sat1_GSL_defect and Sat1_data_defect and Sat2_data_defect and not Sat3_data_defect and not Sat1_ISL_defect and not Sat2_ISL_defect and not Sat3_ISL_defect -> go_to_s1_as_M_S3_data;
+
+        --- Sat2 is Master
+        flow not Sat2_GSL_defect and not Sat2_data_defect -> go_to_s2_as_M_S2_data;
+        flow not Sat2_GSL_defect and Sat2_data_defect and not Sat3_data_defect and not Sat2_ISL_defect and not Sat3_ISL_defect -> go_to_s2_as_M_S3_data;
+        flow not Sat2_GSL_defect and Sat2_data_defect and not Sat1_data_defect and not Sat2_ISL_defect and not Sat1_ISL_defect -> go_to_s2_as_M_S1_data;
+        
+        --- Sat3 is Master
+        flow not Sat3_GSL_defect and not Sat3_data_defect -> go_to_s3_as_M_S3_data;
+        flow not Sat3_GSL_defect and Sat3_data_defect and not Sat2_data_defect and not Sat3_ISL_defect and not Sat2_ISL_defect -> go_to_s3_as_M_S2_data;
+        flow not Sat3_GSL_defect and Sat3_data_defect and Sat2_data_defect and not Sat1_data_defect and not Sat1_ISL_defect and not Sat2_ISL_defect and not Sat3_ISL_defect -> go_to_s3_as_M_S1_data;
+end controller.Imp;
+
+system implementation Enclosure.Imp
+    subcomponents
+        sys: system basicSystem.Imp;
+        controller: system controller.Imp;
+    connections
+        --- propagating information about defects to controller and modes to basicSystem
+        port sys.Sat1_data_defect -> controller.Sat1_data_defect;
+        port sys.Sat2_data_defect -> controller.Sat2_data_defect;
+        port sys.Sat3_data_defect -> controller.Sat3_data_defect;
+        port sys.Sat1_GSL_defect -> controller.Sat1_GSL_defect;
+        port sys.Sat2_GSL_defect -> controller.Sat2_GSL_defect;
+        port sys.Sat3_GSL_defect -> controller.Sat3_GSL_defect;
+        port sys.Sat1_ISL_defect -> controller.Sat1_ISL_defect;
+        port sys.Sat2_ISL_defect -> controller.Sat2_ISL_defect;
+        port sys.Sat3_ISL_defect -> controller.Sat3_ISL_defect;
+        port controller.go_to_s1_as_M_S1_data -> sys.go_to_s1_as_M_S1_data;
+        port controller.go_to_s1_as_M_S2_data -> sys.go_to_s1_as_M_S2_data;
+        port controller.go_to_s1_as_M_S3_data -> sys.go_to_s1_as_M_S3_data;
+        port controller.go_to_s2_as_M_S1_data -> sys.go_to_s2_as_M_S1_data;
+        port controller.go_to_s2_as_M_S2_data -> sys.go_to_s2_as_M_S2_data;
+        port controller.go_to_s2_as_M_S3_data -> sys.go_to_s2_as_M_S3_data;
+        port controller.go_to_s3_as_M_S1_data -> sys.go_to_s3_as_M_S1_data;
+        port controller.go_to_s3_as_M_S2_data -> sys.go_to_s3_as_M_S2_data;
+        port controller.go_to_s3_as_M_S3_data -> sys.go_to_s3_as_M_S3_data;
+end Enclosure.Imp;
+
+system implementation basicSystem.Imp
+subcomponents
+    Sat1: system Satellite.Imp;
+    Sat2: system Satellite.Imp;
+    Ground: system Ground.Imp;
+    Sat3: system Satellite.Imp;
+connections
+    flow (Sat2.command_to_other_sat and (go_to_s1_as_M_S1_data or go_to_s2_as_M_S1_data or go_to_s3_as_M_S1_data)) or (Ground.command_data and (go_to_s1_as_M_S1_data or go_to_s1_as_M_S2_data or go_to_s1_as_M_S3_data)) -> Sat1.command_data_from_this_sat;
+
+    flow ((Sat1.command_to_other_sat or Sat3.command_to_other_sat) and (go_to_s1_as_M_S2_data or go_to_s2_as_M_S2_data or go_to_s3_as_M_S2_data)) or (Ground.command_data and (go_to_s2_as_M_S1_data or go_to_s2_as_M_S2_data or go_to_s2_as_M_S3_data)) -> Sat2.command_data_from_this_sat;
+
+    flow (Sat2.command_to_other_sat and (go_to_s1_as_M_S3_data or go_to_s2_as_M_S3_data or go_to_s3_as_M_S3_data)) or (Ground.command_data and (go_to_s3_as_M_S1_data or go_to_s3_as_M_S2_data or go_to_s3_as_M_S3_data)) -> Sat3.command_data_from_this_sat;
+
+    --- Sat1, Sat2, Sat3 data to Groundstation
+    flow (Sat1.data_to_ground and (go_to_s1_as_M_S1_data or go_to_s2_as_M_S1_data or go_to_s3_as_M_S1_data)) or (Sat2.data_to_ground and (go_to_s1_as_M_S2_data or go_to_s2_as_M_S2_data or go_to_s3_as_M_S2_data)) or (Sat3.data_to_ground and (go_to_s1_as_M_S3_data or go_to_s2_as_M_S3_data or go_to_s3_as_M_S3_data)) -> Ground.receive_data;
+    --- Infos for Controller
+    port Sat1.data_defect -> Sat1_data_defect;
+    port Sat2.data_defect -> Sat2_data_defect;
+    port Sat3.data_defect -> Sat3_data_defect;
+    port Sat1.GSL_defect -> Sat1_GSL_defect;
+    port Sat2.GSL_defect -> Sat2_GSL_defect;
+    port Sat3.GSL_defect -> Sat3_GSL_defect;
+    port Sat1.ISL_defect -> Sat1_ISL_defect;
+    port Sat2.ISL_defect -> Sat2_ISL_defect;
+    port Sat3.ISL_defect -> Sat3_ISL_defect;
+    --- "modes" in which the Satellite are Master
+    flow go_to_s1_as_M_S1_data or go_to_s1_as_M_S2_data or go_to_s1_as_M_S3_data -> Sat1.Master;
+    flow go_to_s2_as_M_S1_data or go_to_s2_as_M_S2_data or go_to_s2_as_M_S3_data -> Sat2.Master;
+    flow go_to_s3_as_M_S1_data or go_to_s3_as_M_S2_data or go_to_s3_as_M_S3_data -> Sat3.Master;
+    flow Ground.data_for_processing -> is_alive; --- used as TOP_LEVEL_EVENT
+end basicSystem.Imp;
+
+system implementation Satellite.Imp
+    subcomponents
+        dataSensor: system dataSensor.Imp;
+        GSL: system GSL.Imp;
+        ISL: system ISL.Imp;
+        Rest: system Rest.Imp;
+    connections
+        flow command_data_from_this_sat and not Master -> ISL.get_command_ISL;
+        flow (ISL.output_command and not Master) or (GSL.output_command and Master) -> dataSensor.get_command;
+        flow command_data_from_this_sat and Master -> GSL.get_command_GSL;
+        flow dataSensor.output_data -> data_to_ground;
+        flow dataSensor.defect -> ISL.get_command_other_sat;
+        flow ISL.command_other_sat -> command_to_other_sat;
+        flow GSL.defect or Rest.defect -> GSL_defect;
+        flow dataSensor.defect or Rest.defect -> data_defect;
+        flow ISL.defect or Rest.defect-> ISL_defect;
+end Satellite.Imp;
+
+---satellite component implementation
+system implementation Rest.Imp
+    states
+        base: initial state;
+        defect_state: state;
+    transitions
+        base -[ when not defect]-> base;
+        base -[ when defect]-> defect_state;
+    properties
+        ErrorModel => classifier(PermanentFailure.Imp);
+        FaultEffects => ([State=>"dead"; Target=>reference(defect); Effect=>"true";]);
+end Rest.Imp;
+
+system implementation dataSensor.Imp
+    connections
+        flow get_command and not defect -> output_data;
+    states
+        base: initial state;
+        defect_state: state;
+    transitions
+        base -[ when not defect]-> base;
+        base -[ when defect]-> defect_state;
+    properties
+        ErrorModel => classifier(PermanentFailure.Imp);
+        FaultEffects => ([State=>"dead"; Target=>reference(defect); Effect=>"true";]);
+end dataSensor.Imp;
+
+system implementation GSL.Imp
+    connections
+        flow get_command_GSL and not defect -> output_command;
+    states
+        base: initial state;
+        defect_state: state;
+    transitions
+        base -[ when not defect]-> base;
+        base -[ when defect]-> defect_state;
+    properties
+        ErrorModel => classifier(PermanentFailure.Imp);
+        FaultEffects => ([State=>"dead"; Target=>reference(defect); Effect=>"true";]);
+end GSL.Imp;
+
+system implementation ISL.Imp
+    connections
+        flow get_command_ISL and not defect -> output_command;
+        flow get_command_other_sat and not defect -> command_other_sat;
+    states
+        base: initial state;
+        defect_state: state;
+    transitions
+        base -[ when not defect]-> base;
+        base -[ when defect]-> defect_state;
+    properties
+        ErrorModel => classifier(PermanentFailure.Imp);
+        FaultEffects => ([State=>"dead"; Target=>reference(defect); Effect=>"true";]);
+end ISL.Imp;
+
+--- Ground
+system implementation Groundstation.Imp
+    connections
+        flow receive_data and not defect -> data_for_processing;
+        flow not defect -> command_data;
+    states
+        base: initial state;
+        defect_state: state;
+    transitions
+        base -[ when not defect]-> base;
+        base -[ when defect]-> defect_state;
+    properties
+        ErrorModel => classifier(PermanentFailure.Imp);
+        FaultEffects => ([State=>"dead"; Target=>reference(defect); Effect=>"true";]);
+end Groundstation.Imp;
+
+system implementation Ground.Imp
+    subcomponents
+        Groundstation1: system Groundstation.Imp;
+        Groundstation2: system Groundstation.Imp;
+    connections
+        flow Groundstation1.command_data or Groundstation2.command_data -> command_data;
+        port receive_data -> Groundstation1.receive_data;
+        port receive_data -> Groundstation2.receive_data;
+        flow Groundstation1.data_for_processing or Groundstation2.data_for_processing -> data_for_processing;
+end Ground.Imp;
+
+--- Generic Permanent Failure Dynamic
+error model PermanentFailure
+features
+    ok: activation state;
+    dead: error state;
+end PermanentFailure;
+
+error model implementation PermanentFailure.Imp
+events
+    fault: error event;
+transitions
+    ok -[fault]-> dead;
+end PermanentFailure.Imp;
+end SatelliteConstellation;

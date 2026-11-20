@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ns0:properties xmlns:ns0="http://www.compass-toolset.org/properties">
+  <ns0:property>
+    <ns0:name>always System is_alive</ns0:name>
+    <ns0:description> The atomic proposition basicSystem.is_alive always holds. </ns0:description>
+    <ns0:ltlPatternInstance patternId="universalityGlobal">
+      <ns0:stateFormulaInstance xmlns:ns0="http://www.compass-toolset.org/ltl" placeholderId="P">
+        <ns0:atomicProposition>sys.is_alive</ns0:atomicProposition>
+      </ns0:stateFormulaInstance>
+    </ns0:ltlPatternInstance>
+  </ns0:property>
+</ns0:properties>

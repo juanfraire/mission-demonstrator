@@ -1,0 +1,249 @@
+# ---------------------------------------------------------------------------
+# MISSION transponder abstraction  <A, R, E, F, P>
+#
+# MOTS Library entry (Deliverable D4.5).
+# Source: MISSION D3.4 "Link Models for Efficiency", Sections 8 and 9.
+# Reference power instance: the D1.3 resource-aware scheduler configuration.
+#
+# One device description drives three consumers without being rewritten:
+#   A  availability    -> Contact Plan Designer (CPD), `constraints:` block of a node
+#   R  rate and coding -> contact data rate and goodput
+#   E  error recovery  -> link protocol efficiency analysis (D3.4 Sec. 9); D3.5 refines this slot
+#   F  flow control    -> link protocol efficiency analysis (D3.4 Sec. 9)
+#   P  power states    -> D1.3 resource-aware scheduler (power_demand, attitudes, slewing)
+#
+# Units: km, deg, bps, mW, s.  `null` means device-specific: fill from the datasheet.
+# ---------------------------------------------------------------------------
+schema: mission-transponder-arefp
+version: "1.0"
+license: MIT
+
+# ---- Field reference -------------------------------------------------------
+# Keys under A mirror CPD LinkConstraints (cpd/model/node.py). A link A<->B is
+# feasible only if BOTH endpoints' constraints hold; elevation is measured at the
+# node against its local "up"; half-cone-deg constrains the other node to lie
+# within that angle of the boresight.
+fields:
+  A:
+    max-range-km: "range limit from the link budget at the nominal rate"
+    min-range-km: "optional near-field or safety limit"
+    min-elevation-deg: "ground-station or lander elevation mask"
+    max-elevation-deg: "optional (keyhole, mechanical limit)"
+    boresight: "nadir | zenith"
+    half-cone-deg: "antenna cone or optical field of regard around the boresight"
+    occluders: "bodies tested for line of sight during the light-time transit"
+    acquisition-s: "time paid before data flows (FSO pointing/acquisition/tracking); 0 for RF"
+  R:
+    rates-bps: "nominal rate or list of selectable rates"
+    rate-selection: "fixed | step | adaptive"
+    modulation: "modulation and coding set label"
+    code-rate: "effective code rate in (0, 1]"
+  E:
+    fec: "channel-code family"
+    frame-check: "crc | none"
+    discard-on-failure: "true when the transponder drops a frame that fails the check"
+    link-layer-arq: "none | confirmed-uplink | stop-and-wait | selective-repeat"
+    residual-error-process: "memoryless | bursty (what the layer above sees)"
+  F:
+    backpressure: "none | hardware | protocol (does the device throttle its source?)"
+    regulatory-limiter: "none | duty-cycle"
+    duty-cycle: "fraction of time the radio may transmit, when regulated"
+    buffer-depth-bytes: "on-device buffering"
+  P:
+    draw-mw: "{ tx, rx, idle, off } instantaneous draw"
+    warmup-s: "time from off or idle to ready"
+    cooldown-s: "time from active back to idle"
+    attitude: "name of the attitude the link requires (couples the radio to slewing)"
+    slew-s: "attitude transition duration into and out of that attitude"
+    slew-draw-mw: "platform draw during the transition"
+
+# ---- The three families (D3.4 Table 7) -------------------------------------
+# The geometry and light-time layer is identical across all three. The families
+# agree on A and separate on E and F.
+families:
+
+  rf-miniaturised:
+    description: >
+      Nano- and small-platform RF transponders. The device terminates the physical
+      layer and a thin coded-framing layer, checks each frame and discards the ones
+      that fail. It keeps no retransmission state, exposes no acknowledgement
+      channel of its own and applies no backpressure to the source. Error recovery
+      and flow control therefore live above the equipment (LTP under BP, or the
+      mission scheduler).
+    A:
+      max-range-km: null
+      min-elevation-deg: 5
+      boresight: nadir
+      half-cone-deg: null
+      occluders: [Earth]
+      acquisition-s: 0
+    R:
+      rates-bps: null
+      rate-selection: step
+      modulation: null
+      code-rate: null
+    E:
+      fec: ccsds-131.0-b        # CCSDS TM synchronisation and channel coding family
+      frame-check: crc
+      discard-on-failure: true
+      link-layer-arq: none
+      residual-error-process: memoryless
+    F:
+      backpressure: none
+      regulatory-limiter: none
+      buffer-depth-bytes: null
+    P:
+      draw-mw: { tx: null, rx: null, idle: null, off: 0 }
+      warmup-s: 0
+      cooldown-s: 0
+      attitude: pointing-required   # transmit draw dominates; attitude-coupled
+      slew-s: null
+      slew-draw-mw: null
+
+  fso:
+    description: >
+      Small-platform free-space optical terminals. High rate, very narrow beam,
+      and a pointing, acquisition and tracking (PAT) phase that gates the usable
+      window. Outages are dominated by pointing and acquisition transients and are
+      correlated over seconds to minutes, so the residual error process seen by
+      the layer above is bursty and a code sized from an average bit-error rate
+      will be mis-sized. No retransmission state in the terminal.
+    A:
+      max-range-km: null
+      min-elevation-deg: 20
+      boresight: nadir
+      half-cone-deg: null           # tight; field of regard of the gimbal
+      occluders: [Earth]
+      acquisition-s: null           # PAT window, paid before any data flows
+    R:
+      rates-bps: null
+      rate-selection: fixed
+      modulation: null
+      code-rate: null
+    E:
+      fec: erasure-coding           # sized against burst outages (an average BER mis-sizes it)
+      frame-check: crc
+      discard-on-failure: true
+      link-layer-arq: none
+      residual-error-process: bursty
+    F:
+      backpressure: none
+      regulatory-limiter: none
+      buffer-depth-bytes: null
+    P:
+      draw-mw: { tx: null, rx: null, idle: null, off: 0 }
+      warmup-s: null                # PAT overhead counts here when not modelled in A
+      cooldown-s: 0
+      attitude: pointing-required
+      slew-s: null
+      slew-draw-mw: null
+
+  lpwan-dts-iot:
+    description: >
+      Low-power wide-area direct-to-satellite IoT links (LoRa / LR-FHSS class
+      terminals with the gateway in LEO). Short passes and sparse visibility, low
+      fixed rates with a spreading-factor-dependent link budget. The only family
+      with a genuine link-layer ARQ (confirmed uplinks) and a genuine flow
+      limiter (the regulatory duty cycle). Both are cheap in bits and expensive
+      in energy: every acknowledgement obliges the terminal to hold an RX window
+      open, which competes with the transmission it protects.
+    A:
+      max-range-km: null            # spreading-factor dependent
+      min-elevation-deg: 10
+      boresight: zenith
+      half-cone-deg: null
+      occluders: [Earth]
+      acquisition-s: 0
+    R:
+      rates-bps: null               # per spreading factor, e.g. SF7..SF12
+      rate-selection: step          # adaptive data rate when enabled
+      modulation: lora-css
+      code-rate: null               # 4/5 .. 4/8
+    E:
+      fec: lora-hamming
+      frame-check: crc
+      discard-on-failure: true
+      link-layer-arq: confirmed-uplink
+      residual-error-process: memoryless
+    F:
+      backpressure: none
+      regulatory-limiter: duty-cycle
+      duty-cycle: 0.01              # 1 % in the EU 868 MHz sub-bands; region-specific
+      buffer-depth-bytes: null
+    P:
+      draw-mw: { tx: null, rx: null, idle: null, off: 0 }
+      warmup-s: 0
+      cooldown-s: 0
+      attitude: none                # fixed terminal, no slewing
+      slew-s: 0
+      slew-draw-mw: 0
+
+# ---- Worked instance: the reference 6U nanosatellite (D3.4 Sec. 8.6) ---------
+# Instantiates the P part with the configuration that also drives the D1.3
+# scheduler (runner/config/defaults.toml), so the two deliverables stay
+# consistent by construction. Either radio draws about 2.6 times the platform
+# background. A, R, E and F inherit from the RF family.
+instances:
+
+  reference-nanosat-6u:
+    description: >
+      Dual-satellite 6U-class nanosatellite mission carrying a high-speed
+      downlink to ground, an inter-satellite link to the companion satellite,
+      and two payloads. Flight-proven platform; power figures are the D1.3
+      reference configuration.
+    platform:
+      background-draw-mw: 2443      # baseline load, always on
+      slew-draw-mw: 1046            # attitude transition between activities
+      battery: see the D1.3 model (KiBaM and linear variants, 83.2 Wh, same library)
+      payloads:
+        ads-b: { draw-mw: 586, attitude: nominal }
+        nanocam: { draw-mw: 403, attitude: nanocam }
+      attitudes:                    # solar charge while holding each attitude
+        nominal: { solar-charge-mw: 5030, slew-s: 0 }
+        hsl:     { solar-charge-mw: 5190, slew-s: 600 }
+        isl:     { solar-charge-mw: 5190, slew-s: 600 }
+        nanocam: { solar-charge-mw: 4030, slew-s: 0 }
+    transponders:
+      high-speed-downlink:
+        family: rf-miniaturised
+        P:
+          draw-mw: { tx: 6446, rx: null, idle: 0, off: 0 }
+          warmup-s: 0
+          cooldown-s: 0
+          attitude: hsl
+          slew-s: 600
+          slew-draw-mw: 1046
+      inter-satellite-link:
+        family: rf-miniaturised
+        P:
+          draw-mw: { tx: 6430, rx: 6430, idle: 0, off: 0 }
+          warmup-s: 0
+          cooldown-s: 0
+          attitude: isl
+          slew-s: 600
+          slew-draw-mw: 1046
+
+# ---- Recommended operating points by regime (D3.4 Sec. 9.6) ----------------
+# Indexed by the round-trip budget N_rt = T_contact / RTT. The family selects
+# the coding (R, E) and the power model (P); the regime selects the recovery and
+# flow-control structure. Over the D3.4 scenarios N_rt runs 4.5e4 (LEO),
+# 1.9e3 (cislunar), 1.7 (Mars), 0.76 (Jupiter), 0.24 (deep space).
+# Constant across all rows: never energise the transmitter outside a window the
+# model says is open in that direction.
+regimes:
+  near-earth-lpwan:
+    n-rt: ">= 1e3"
+    error-recovery: reactive; retransmit what was lost; light FEC
+    flow-control: closed-loop; optimise radio-on time via access prediction
+  cislunar:
+    n-rt: "~1e3"
+    error-recovery: reactive; LTP red part as default
+    flow-control: closed-loop, with the plan as a sanity bound
+  mars-class:
+    n-rt: "1 to 2"
+    error-recovery: proactive erasure coding sized to residual loss; at most one in-contact repair; defer the rest to the next contact
+    flow-control: open-loop, plan-derived; per-direction windows required
+  outer-deep-space:
+    n-rt: "< 1"
+    error-recovery: proactive only; the contact must be self-contained
+    flow-control: open-loop; provisioning entirely from the plan's forward horizon

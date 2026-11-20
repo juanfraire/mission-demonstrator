@@ -1,0 +1,12 @@
+# environments and caches
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# generated outputs (notebooks write here)
+out/
+
+# third-party sources fetched at build time (not redistributed here)
+vendor/

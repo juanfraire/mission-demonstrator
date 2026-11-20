@@ -1,0 +1,33 @@
+[project]
+name = "dp-scheduling-gomx4-python"
+version = "0.1.0"
+description = "DP Scheduler for GomX-4 in Python"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.10.8",
+    "numpy>=2.4.4",
+    "pandas>=3.0.2",
+    "toml>=0.10.2",
+    "tqdm>=4.67.3",
+]
+
+[dependency-groups]
+dev = [
+    "pandas-stubs>=3.0.0.260204",
+    "ruff>=0.15.9",
+]
+
+[tool.ruff.lint]
+# Enable Pyflakes (`F`) and a subset of the pycodestyle (`E`) codes by default. Additionally:
+# 1. Enable flake8-bugbear (`B`) rules.
+# 2. Enable NumPy-specific rules (`NPY`) rules.
+# 3. Enable pandas-vet (`PD`) rules.
+select = ["E4", "E7", "E9", "F", "B", "NPY", "PD"]
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+include = ["runner*"]
+exclude = ["data*"]

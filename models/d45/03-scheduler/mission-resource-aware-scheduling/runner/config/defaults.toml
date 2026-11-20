@@ -1,0 +1,118 @@
+# Default Configuration Values
+
+[schedule]
+start = "10 May 2021 00:57:38"  # Start time of schedule run.
+end = "10 May 2021 18:57:38"    # End time of schedule run.
+weightless = [ ]  # Tasks whose cost rate is not counted.
+slewless = [ 3 ]  # List of task types that can be consecutive without slewing.
+
+# All these paths will be converted to an absolute path.
+
+[paths]
+tables = "data/input"
+output = "data/output"
+logs = "data/logs"
+
+[battery]
+use_kibam = true        # Kinetic or linear battery model.
+capacity = 299520000    # Total battery capacity in mJ.
+init_soc_a = 119808000  # Initial available state of charge in mJ.
+init_soc_b = 119808000  # Initial bound state of charge in mJ.
+max_load = 30000
+rem_soc = 0.6
+safe_mode = 0.55
+c = 0.5
+p = 0.0025
+
+[power]
+power_background = 2443
+power_slewing = 1046
+
+[[experiments]]
+idx = 0
+name = "HSL_SVAL"
+fname = "Facility-SVAL-To-Satellite-GomX-4A-HSL-Access.csv"
+attitude = 2
+warmup = 0
+cooldown = 0
+power_demand = 6446
+cost_rate = 100000000
+
+[[experiments]]
+idx = 1
+name = "HSL_CDB"
+fname = "Facility-CDB-To-Satellite-GomX-4A-HSL-Access.csv"
+attitude = 2
+warmup = 0
+cooldown = 0
+power_demand = 6446 
+cost_rate = 100000000
+
+[[experiments]]
+idx = 2
+name = "NanoCam_A"
+fname = "Satellite-GomX-4A-Payload-NanoCam-Access.csv"
+attitude = 3
+warmup = 0
+cooldown = 0
+power_demand = 403
+cost_rate = 10
+
+[[experiments]]
+idx = 3
+name = "ISL_A"
+fname = "Satellite-GomX-4A-To-Satellite-GomX-4C-ISL-Access.csv"
+attitude = 4
+warmup = 0
+cooldown = 0
+power_demand = 6430
+cost_rate = 2
+
+[[experiments]]
+idx = 4
+name = "ADSB_A"
+fname = "Satellite-GomX-4A-Payload-ADSB-Access.csv"
+attitude = 0
+warmup = 0
+cooldown = 0
+power_demand = 586
+cost_rate = 1
+
+[sun]
+name = "Sun_A"
+fname = "Satellite-GomX-4A-Sun.csv"
+
+[[attitudes]]
+idx = 0
+name = "Dummy Attitude"
+slewing_to = 0
+slewing_from = 0
+solar_charge = 0
+
+[[attitudes]]
+idx = 1
+name = "Nominal Attitude"
+slewing_to = 0
+slewing_from = 0
+solar_charge = 5030
+
+[[attitudes]]
+idx = 2
+name = "HSL Attitude"
+slewing_to = 600
+slewing_from = 600
+solar_charge = 5190
+
+[[attitudes]]
+idx = 3
+name = "NanoCam Attitude"
+slewing_to = 0
+slewing_from = 0
+solar_charge = 4030
+
+[[attitudes]]
+idx = 4
+name = "ISL Attitude"
+slewing_to = 600
+slewing_from = 600
+solar_charge = 5190

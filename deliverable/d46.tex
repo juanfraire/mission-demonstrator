@@ -1,0 +1,531 @@
+\documentclass[11pt,a4paper]{article}
+
+% Configure metadata here
+\newcommand{\dnumber}{4.6} % as per the GA
+\newcommand{\dtitle}{Artifact: Demonstrator} % as per the GA
+\newcommand{\dversion}{0.1} % reset to 1.0 on first upload to EU
+\newcommand{\dstatus}{draft} % "draft" or "final"
+\newcommand{\dauthor}{Pedro R. D'Argenio (UNC), Juan A. Fraire (UNC)} % lead authors
+\newcommand{\dcontibutors}{Leonardo Handsztok (INVAP)}
+\newcommand{\dreviewers}{Holger Hermanns (USAAR), OSM}
+\newcommand{\ddissem}{Public} % dissemination level
+\newcommand{\dworkpackage}{WP4 (Integration and Validation), lead beneficiary UT} % as per the GA
+\newcommand{\dduemonth}{M63} % due date month as per the GA (M1 = October 2021)
+\newcommand{\dduedate}{2026-12-31} % actual date corresponding to due date month as per the GA
+%\newcommand{\dduedatenew}{202X-XX-XX} % actual due date as per later agreements
+\newcommand{\dsubmissiondate}{2026-XX-XX} % actual submission date
+
+% Shared preamble of the MISSION deliverables (local copy, so this folder builds on its own)
+\input{preamble.tex}
+\graphicspath{{./}{figures/}}
+
+% Bibliography: BibTeX with splncs04h, as in the other recent deliverables (D5.3);
+% the preamble loads the cite package and makes \doi a link.
+\usepackage{url}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do-} % also break paths at hyphens
+
+% Other packages
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{attachfile2} % for embedding model files later, as in D4.5
+\attachfilesetup{color=[HTML]{FF5435}}
+% fontawesome6 is optional: the local TeX Live may lack it
+\IfFileExists{fontawesome6.sty}{\usepackage[fixed]{fontawesome6}}{\providecommand{\faPaperclip}{}}
+
+% Placeholders for content still to come (remove all before submission)
+\newcommand{\placeholder}[1]{{\color{orange!85!black}\textbf{[TODO:} #1\textbf{]}}}
+
+% Tools, languages and formats
+\usepackage{xspace}
+\newcommand{\modest}{\textsc{Modest}\xspace}
+\newcommand{\jani}{\textsc{Jani}\xspace}
+\newcommand{\prism}{\textsc{Prism}\xspace}
+\newcommand{\storm}{\textsc{Storm}\xspace}
+\newcommand{\cpd}{CPD\xspace}
+\newcommand{\udtn}{\textmu{}D3TN\xspace}
+\newcommand{\nb}[1]{\path{notebooks/#1}} % \path (url package) breaks long paths at slashes
+
+\begin{document}
+
+% Title page
+\dmaketitlepagestart
+
+% Version history (only for versions uploaded to the EU)
+\dversion & 2026-11-20 & First draft (internal)
+\dmaketitlepageend
+
+\tableofcontents
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Introduction}\label{sec:intro}
+
+Deliverable D4.6 is the closing artifact of work package WP4 (Integration and Validation).
+WP4 links the more specific work packages WP1 (Energy and Resources), WP2 (Reliability and Resilience) and WP3 (Links and Networks), and D4.6 brings their results together in a single demonstrator.
+The grant agreement describes the objective behind it as follows.
+
+\begin{quote}
+\textbf{O4.6 Integration demonstrator.}
+An integrated demonstrator of the MISSION technology developments: a complete mission-level model for a networked space mission, composed of MOTS for COTS components, optimally scheduled for energy efficiency and highest reliability.
+Study the in-orbit hardware and flight software in conjunction with ground control.
+Validate this model in a modular, high-fidelity test-bed provided by INVAP with hardware-in-the-loop for testing and validating guidance, navigation, and control (GNC) hardware and software components under realistic scenarios.
+\end{quote}
+
+The contributing task is T4.8 (Demonstrator, 8 person-months).
+Supported by training from the academic partners UT and IISG, INVAP coordinates the development of the demonstrator, starting from the selection of an appropriate case study from one or more industrial partners, and provides its high-fidelity test-bed to validate it.
+The deliverable description asks for first results at the Dissemination Event and for the final validation and report by the end of the project.
+\placeholder{list where first results were presented, e.g.\ the MISSION workshop at ETAPS 2026, the MISSION session at STINT 2026, and the closing workshop in Bariloche.}
+
+\paragraph{Approach.}
+The approach was agreed at the 18th General Assembly (20 November 2026).
+The demonstrator reuses the artifacts the consortium has already delivered, mainly the eleven models of the MOTS library (D4.5~\cite{D45}).
+This document cites each component by its D4.5 entry, links to or embeds its files, and shows how it runs on one shared mission scenario.
+It closes with a description of the INVAP test-bed and of how the demonstrator's outputs could enter it.
+As agreed at the General Assembly, the consortium describes the test-bed without running tests on it.
+
+On top of the document, the demonstrator ships as a container that anyone can start with one command.
+It runs the Contact Plan Designer (\cpd, D4.5 \#6) with the case-study scenario loaded, next to a JupyterLab with one notebook per model.
+Each notebook takes its inputs from the same scenario where the model can use them.
+
+\paragraph{Reading guide.}
+\Cref{sec:casestudy} presents the case study, the SARE maritime-surveillance swarm.
+\Cref{sec:architecture} describes the architecture, with \cpd as the integration hub.
+\Cref{sec:components} goes through the D4.5 models one by one, and \cref{sec:integration} details the points where their inputs and outputs connect.
+\Cref{sec:invap} describes the INVAP test-bed.
+\Cref{sec:running} explains how to run the artifact, and \cref{sec:conclusions} concludes.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Case Study: the SARE Maritime-Surveillance Swarm}\label{sec:casestudy}
+
+The case study is the hypothetical SARE mission analysed in~\cite{FHSOH+24}, a MISSION paper co-authored with engineers from INVAP and CONAE.
+The paper grew out of the MISSION workshop that INVAP hosted in San Carlos de Bariloche in February 2024.
+SARE instantiates the Segmented Architecture (SA) concept of the Argentinian space agency CONAE: a networked swarm of small cooperative satellites that share the mission functions.
+Its goal is to detect vessels operating illegally near Argentina's Exclusive Economic Zone (EEZ) with X-band synthetic aperture radar (SAR) payloads.
+The three satellites fly in formation: a leader (master) dictates the formation and the followers adjust to it.
+
+\paragraph{Reasons for the choice.}
+Four properties make SARE a natural case study for D4.6.
+\begin{itemize}[nosep]
+\item It is a networked space mission defined together with the industrial partner INVAP and with CONAE, as T4.8 requires.
+\item The fault tree and error model of RWTH (D4.5 \#4 and \#5~\cite{D45,MN26,Met25,D23}) model this same system and cite~\cite{FHSOH+24} as its source, so WP2 already has models of it.
+\item Its contacts between satellites and ground stations drive the WP3 routing models, and its access and sunlight windows drive the WP1 scheduler.
+\item Its parameters are public and complete (orbits, ground stations and area of interest), so \cpd can rebuild it from the paper alone.
+\end{itemize}
+The GomX-4A scenario of the resource-aware scheduler (D1.3~\cite{D13}) stays the scheduler's reference case.
+
+\paragraph{Space segment.}
+The satellites fly circular Sun-synchronous orbits (SSO) at 550\,km altitude (semi-major axis 6921\,km) with inclination 97.0356° and argument of perigee 0°.
+The paper defines three formation families by separating the satellites in mean anomaly (MA), right ascension of the ascending node (RAAN), or both.
+\Cref{tab:formations} lists them.
+The paper analyses the stair configurations ST2 and ST8 and the cross-track configuration CT8 in detail, and the demonstrator provides these three.
+
+\begin{table}[ht]
+\centering
+\caption{Formation configurations of the SARE swarm~\cite[Table~3]{FHSOH+24}.
+All satellites share altitude 550\,km, inclination 97.0356°, eccentricity 0 and argument of perigee 0°.}\label{tab:formations}
+\begin{tabular}{llll}
+\toprule
+Family & Configurations & MA separation & RAAN separation\\
+\midrule
+Along-track (AT) & AT2, AT4, AT6, AT8 & 2°, 4°, 6°, 8° & 0°\\
+Cross-track (CT) & CT2, CT4, CT6, CT8 & 0° & 2°, 4°, 6°, 8°\\
+Stair (ST) & ST2, ST4, ST6, ST8 & 2°, 4°, 6°, 8° & 2°, 4°, 6°, 8°\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Ground segment.}
+Two Argentinian stations serve the swarm: the Córdoba ground station at the Teófilo Tabanera Space Center (CETT) and the Tierra del Fuego station near Tolhuin (\cref{tab:stations}).
+Both use a minimum elevation of 5°.
+
+\begin{table}[ht]
+\centering
+\caption{Ground stations~\cite[Table~2]{FHSOH+24}.}\label{tab:stations}
+\begin{tabular}{lrrrr}
+\toprule
+Station & Latitude & Longitude & Altitude & Min.\ elevation\\
+\midrule
+CETT (Córdoba) & $-31.524986$° & $-64.462739$° & 0.730\,km & 5°\\
+Tolhuin (Tierra del Fuego) & $-54.510448$° & $-67.115565$° & 0.140\,km & 5°\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Area of interest.}
+The area of interest is Argentina's fishing area, a polygon with the twelve vertices of \cref{tab:aoi}.
+
+\begin{table}[ht]
+\centering
+\caption{Area of interest (Argentina's fishing area)~\cite[Table~1]{FHSOH+24}, vertices in order.}\label{tab:aoi}
+\begin{tabular}{rrr@{\hspace{2cm}}rrr}
+\toprule
+\# & Latitude & Longitude & \# & Latitude & Longitude\\
+\midrule
+1 & $-52.1$° & $-67.8$° & 7 & $-39.4$° & $-58.2$°\\
+2 & $-47.8$° & $-64.5$° & 8 & $-37.7$° & $-55.7$°\\
+3 & $-45.9$° & $-65.1$° & 9 & $-36.1$° & $-55.6$°\\
+4 & $-43.3$° & $-62.7$° & 10 & $-36.1$° & $-46.7$°\\
+5 & $-41.8$° & $-62.4$° & 11 & $-43.3$° & $-48.9$°\\
+6 & $-40.0$° & $-60.9$° & 12 & $-49.2$° & $-56.3$°\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Payload and links.}
+The SAR payload works in X band with an instantaneous swath of 11\,km and a field of regard of up to 100\,km.
+The ground-to-satellite link (GSL) uses S band for telemetry and telecommand.
+Each spacecraft carries one transponder for the GSL and two for inter-satellite links (ISL).
+The ISL reaches 7.5\,Mbps up to about 450\,km, and its Shannon bound falls to 400\,kbps at 2000\,km and 200\,kbps at 3000\,km.
+
+\paragraph{Differences with the paper.}
+The paper computed its results with STK~12.5 and the SGP-4 propagator over one year.
+The demonstrator rebuilds the scenario in \cpd, an open-source tool with its own propagation and access model, so its numbers differ slightly from the published ones.
+The paper gives no absolute orbit plane, so the demonstrator fixes it by the local time of the ascending node, 06:00 by default (a dawn-dusk orbit), at an epoch of 1 January 2024.
+It samples the area of interest as a grid of 40 points at 2° spacing and approximates the SAR field of regard by a minimum elevation of 70° at those points, and it caps every satellite link at 3000\,km.
+With these choices the order of magnitude matches the paper.
+For ST2, \cpd finds 8 to 10 ground-station passes per satellite and day, with a mean duration of 7.7\,min and a maximum of 9.7\,min, against a modal contact duration of almost 10\,min in~\cite{FHSOH+24}.
+The mean one-hop ISL range over the day is 269\,km for ST2, 630\,km for CT8 and 1073\,km for ST8, consistent with the maxima of about 1000\,km (CT8) and 1250\,km (ST8) reported in the paper.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Architecture}\label{sec:architecture}
+
+MISSION produced tools and models for each of its axes: routing analysers, DTN stacks, energy-aware schedulers, fault-tree and attack-tree analyses, and the \modest toolset~\cite{HH14}.
+Each was developed and validated on its own scenario.
+The demonstrator wires them to one shared and physically faithful scenario.
+
+\paragraph{\cpd as the integration hub.}
+The Contact Plan Designer (\cpd, D4.5 \#6~\cite{D45,D34,FM26}) turns a mission scenario (orbits, ground stations, link constraints) into the time-varying network topology.
+Its outputs are the contact plan and the access and sunlight windows, together with the geometry behind them.
+These are exactly the inputs the other models need, so \cpd becomes the single source of truth for the scenario and the other models consume its exports (\cref{fig:architecture}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{cpd-demonstrator-diagram.png}
+\caption{Architecture of the demonstrator.
+\cpd turns one mission scenario into the contact plan, access windows and geometry that feed the models of every work package.}\label{fig:architecture}
+\end{figure}
+\placeholder{regenerate the figure for SARE and fix the two arrow labels that overlap the boxes.}
+
+\cpd exports the contact plan in the formats of the DTN implementations ION and HDTN, the IETF Time-Variant Routing (TVR) data model, A-SABR and the IPN-V 3D visualiser.
+It also writes STK-style access reports and per-node sunlight windows.
+Light-time correction, the distinctive feature of \cpd, has no visible effect in low Earth orbit, where one-way light times stay in the order of milliseconds.
+The SARE scenario therefore uses the geometric contact model.
+
+\paragraph{Container.}
+The artifact is a Docker Compose application with two services.
+\begin{itemize}[nosep]
+\item \texttt{cpd}: the \cpd web application and API, with the SARE scenario preloaded.
+Users explore the scenario in 3D, inspect the contact timeline and download every export.
+\item \texttt{lab}: a JupyterLab with the analysis tools installed (\modest, \storm~\cite{HJK+22} through stormpy, the scheduler, the attack-tree library, Fandango and the LoRaWAN throughput model).
+It holds one notebook per D4.5 model, written in the jupytext percent format so that the notebooks stay readable as plain Python files.
+\end{itemize}
+Both images carry the same SARE scenario files, and the notebooks regenerate them from the scenario generator, so a change of configuration propagates to every notebook.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Components}\label{sec:components}
+
+\Cref{tab:components} maps the eleven D4.5 models to the notebooks of the demonstrator.
+Nine of them use the SARE scenario directly or through another model.
+The subsections below describe the role, inputs and outputs of each.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{D4.5 models in the demonstrator.}\label{tab:components}
+\begin{tabularx}{\textwidth}{@{}r>{\raggedright\arraybackslash}Xll>{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+\# & Model & Partners & Notebook & Tool in the container\\
+\midrule
+1 & \prism probabilistic counter & IISG & \texttt{01-counter.py} & \storm\\
+2 & Transponder $\langle A,R,E,F,P\rangle$ & UNC & \texttt{02-transponder.py} & Python (YAML)\\
+3 & GomX-4A resource-aware scheduler & USAAR, UNC & \texttt{03-scheduler.py} & Python DP scheduler\\
+4 & Constellation fault tree (SysML) & RWTH & \texttt{04-fault-trees.py} & model files, open-format tree\\
+5 & Constellation error model (AADL/SLIM) & RWTH & \texttt{04-fault-trees.py} & model files, open-format tree\\
+6 & Light-time-corrected contact model (\cpd) & UNC & \texttt{00-scenario-cpd.py} & \cpd\\
+7 & GROGU and the D3.3 routing package & UNC, UT, USAAR & \texttt{07-routing.py} & \modest (LSS, QL)\\
+8 & Multi-gateway LoRaWAN for DtS-IoT & UNC & \texttt{08-lora.py} & analytical throughput model (Python)\\
+9 & DTN Bundle Protocol v7 grammar & D3TN & \texttt{09-bpv7.py} & Fandango\\
+10 & CubeSat attack tree & UT, DTU & \texttt{10-attack-trees.py} & Python attack-tree library\\
+11 & MITRE ATT\&CK attack-tree templates & UT, DTU & \texttt{10-attack-trees.py} & Python attack-tree library\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Scenario and contacts: \cpd (D4.5 \#6)}\label{sec:comp:cpd}
+
+\paragraph{Role.}
+\cpd computes the SARE contacts from orbital geometry and link constraints (range, antenna cone, minimum elevation, occlusion by the Earth)~\cite{D34,FM26}.
+It is the hub every other notebook reads from.
+
+\paragraph{Notebook.}
+\nb{00-scenario-cpd.py} loads the SARE scenario for a chosen configuration (ST2, ST8 or CT8), computes the contacts, and writes the exports the other notebooks use: the ION contact plan, the access reports and the sunlight windows.
+The same scenario is preloaded in the \texttt{cpd} service for interactive exploration.
+
+\paragraph{Outputs.}
+Contact plan (satellite-to-station, inter-satellite and satellite-to-area accesses), sunlight windows per satellite, and plan metrics.
+\Cref{tab:contacts} summarises one day for the three configurations; \cpd computes each in about four seconds.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{\cpd contacts over one day (directed contacts, as \cpd emits them; mean duration in minutes).}\label{tab:contacts}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Configuration & GSL & GSL mean & ISL & AOI & AOI mean\\
+\midrule
+ST2 & 56 & 7.7 & 6 (all day) & 110 & 0.7\\
+ST8 & 58 & 7.6 & 6 (all day) & 88 & 0.7\\
+CT8 & 60 & 7.3 & 6 (all day) & 92 & 0.7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In all three formations the satellites stay within ISL range of each other for the whole day.
+Merged over the 40 target points, each satellite has one to three SAR access windows over the area per day, 2 to 7\,min in total.
+
+\subsection{Transponder abstraction (D4.5 \#2)}\label{sec:comp:transponder}
+
+\paragraph{Role.}
+The transponder abstraction $\langle A,R,E,F,P\rangle$~\cite{D34} describes a space transponder by its availability (range, cone, elevation mask, occluders), rate and coding, error recovery, flow control, and power states.
+In the demonstrator it ties the link model to the energy model.
+
+\paragraph{Notebook.}
+\nb{02-transponder.py} loads the parameter set, with its three device families and the reference 6U instance of the $P$ part, and shows where each part enters the demonstrator.
+
+\paragraph{Inputs and outputs.}
+The $A$ part becomes the link constraints of the \cpd scenario.
+The $P$ part becomes the power demands of the communication tasks in the scheduler configuration (\cref{sec:comp:scheduler}).
+
+\subsection{Resource-aware scheduler (D4.5 \#3)}\label{sec:comp:scheduler}
+
+\paragraph{Role.}
+The dynamic-programming scheduler of D1.3~\cite{D13} computes an energy-aware, battery-safe activity plan.
+It models the battery with the kinetic battery model (KiBaM) or a linear model, and accounts for access windows, attitude changes and slewing, power demands, solar charging and state-of-charge limits.
+It covers the requirement of O4.6 that the mission be optimally scheduled for energy efficiency.
+
+\paragraph{Notebook.}
+\nb{03-scheduler.py} runs the unchanged D1.3 scheduler on one SARE satellite with windows computed by \cpd: passes over CETT and Tolhuin (downlink), accesses to the area of interest (SAR acquisition) and ISL sessions.
+The ISL of the swarm is available all day, and the scheduler only keeps task windows that fit inside its horizon, so the adapter cuts the ISL availability into sessions of 10\,min every 30\,min.
+SARE's own power budget is not public, so the spacecraft power and battery model stays the GomX-4A reference instance of D1.3, which is also the $P$ part of the transponder model.
+
+\paragraph{Inputs from the scenario.}
+Access windows and sunlight windows of the chosen satellite, in the STK report layout the scheduler reads (\cref{sec:integration}).
+
+\paragraph{Outputs.}
+The schedule of activities, the battery state-of-charge trace and the plots of D1.3.
+For LEO0 in ST2 over a 12\,h horizon, \cpd offers 28 task windows: 5 ground-station passes, 1 SAR access and 22 ISL sessions.
+The scheduler selects 3 passes and 16 ISL sessions in less than 0.1\,s.
+The single SAR window overlaps a pass over Tolhuin, and the scheduler takes the pass, which carries far more value in the D1.3 cost model.
+The available charge of the battery stays between 29.3 and 34.1\,Wh, starting from 33.3\,Wh.
+
+\subsection{Fault tree and error model of the constellation (D4.5 \#4 and \#5)}\label{sec:comp:faulttrees}
+
+\paragraph{Role.}
+RWTH modelled the SARE swarm (three satellites, two redundant ground stations) for fault analysis~\cite{MN26,Met25,D23}.
+Each satellite consists of a GSL, an ISL, a data sensor and the remaining core subsystems, and any satellite can take the leader role while it keeps a ground link.
+Model \#4 is a SysML architecture with fault-tree annotations for the SAFEST tool, and model \#5 is an AADL/SLIM model of nominal and error behaviour for the COMPASS tool.
+Together they cover the requirement of O4.6 that the mission reach the highest reliability.
+
+\paragraph{Notebook.}
+SAFEST and COMPASS are third-party tools that the container cannot redistribute.
+The notebook \nb{04-fault-trees.py} therefore ships the two models as files, together with the fault tree they generate in an open format and its reference results, and analyses that tree with an open tool such as \storm.
+
+\paragraph{Outputs.}
+Top-event probability of losing the mission data flow and the minimal cut sets.
+\placeholder{fault-tree results, pending the open-format tree and reference results requested from RWTH (Thomas Noll).}
+
+\subsection{Routing under uncertainty (D4.5 \#7)}\label{sec:comp:routing}
+
+\paragraph{Role.}
+D3.3~\cite{D33} packages seven routing approaches for delay-tolerant networks with uncertain contacts, including the deep-reinforcement-learning approach GROGU~\cite{NCF25} listed as D4.5 \#7.
+The demonstrator runs two of them on the SARE contact plan: Lightweight Scheduler Sampling (LSS), a statistical model checking method, and tabular Q-learning (QL), both in the \modest toolset~\cite{HH14}.
+
+\paragraph{Notebook.}
+\nb{07-routing.py} converts the \cpd contact plan into a \modest model with the converter of D3.3 and runs LSS and QL on it.
+The flow carries one bundle from the follower LEO2 to the CETT station over a 6\,h window, with the satellites relaying over their ISLs.
+
+\paragraph{Inputs from the scenario.}
+The ION contact plan of \cpd, extended with a success probability per contact (\cref{sec:integration}).
+
+\paragraph{Outputs.}
+The best routing policy found and its estimated delivery probability, with a confidence interval.
+The success probabilities are 0.95 per ISL contact and 0.90 per ground contact.
+With a single copy a failed transmission loses the bundle, so a route is worth the product of its contact probabilities.
+In this window LEO2 gets its own pass over CETT, so the optimal policy holds the bundle and downlinks directly, with probability 0.90.
+Relaying earlier over the ISL to another satellite passing over CETT is worth $0.95 \times 0.90 = 0.855$.
+\Cref{tab:routing} gives the estimates, computed with fixed seeds (reruns agree to about 0.002).
+QL, with 30\,000 learning episodes, learns the direct policy in all three configurations and comes within 0.005 of the optimum.
+LSS reports the best of the schedulers it samples, a lower bound on the optimum: it finds the relay policy for ST2 and CT8 and the direct one for ST8.
+When the ground-contact probability is swept from 0.6 to 0.99, QL reaches the optimum in two of the four cases and the relay value in the other two, so the learning budget matters on this plan.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Maximum delivery probability from LEO2 to CETT over 6\,h ($p_\mathrm{ISL}=0.95$, $p_\mathrm{GSL}=0.90$; optimum 0.90).}\label{tab:routing}
+\begin{tabular}{@{}lrll@{}}
+\toprule
+Configuration & Contacts & LSS (95\% CI) & QL\\
+\midrule
+ST2 & 102 & 0.854 [0.847, 0.861] & 0.897\\
+ST8 & 102 & 0.903 [0.897, 0.908] & 0.897\\
+CT8 & 90 & 0.854 [0.847, 0.861] & 0.896\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{\prism probabilistic counter (D4.5 \#1)}\label{sec:comp:counter}
+
+\paragraph{Role.}
+IISG's model of a probabilistic saturating counter~\cite{D25,CZL+26} represents on-board hardware at the bit level, with transitions that can model errors induced by radiation.
+It brings the hardware level of O4.6 into the demonstrator.
+
+\paragraph{Notebook.}
+\nb{01-counter.py} analyses the \prism model with \storm through its Python bindings.
+The library entry ships the model without properties, so the notebook states its own: starting from the strong taken prediction, the maximum probability that an adversary who chooses the branch outcomes flips the prediction within $K=10$ evaluations.
+The model does not depend on the orbital scenario.
+
+\paragraph{Outputs.}
+With $m=0.5$, the flip probability falls from 0.989 to 0.888 for a 2-bit counter as the defence parameter $p$ grows from 0 to 0.5, from 0.828 to 0.630 for 3 bits, and from 0.055 to 0.030 for 4 bits.
+Wider counters and stronger defence both make a forced misprediction less likely.
+
+\subsection{Multi-gateway LoRaWAN for DtS-IoT (D4.5 \#8)}\label{sec:comp:lora}
+
+\paragraph{Role.}
+The LoRaWAN throughput model and simulator of~\cite{HFACH24} evaluate direct-to-satellite IoT uplinks with several satellites visible at once.
+In the demonstrator it adds an optional data-collection tier to SARE: IoT devices on vessels or buoys in the area of interest that report to the three satellites acting as gateways.
+
+\paragraph{Notebook.}
+\nb{08-lora.py} feeds the analytical throughput model of~\cite{HFACH24} with the coverage of the fishing area by the SARE satellites, computed by \cpd on a 1° grid with the simulator's default visibility threshold of 20°.
+The traffic settings (time on air 0.4\,s, duty cycle 1\%, one channel, one frame every 10\,min per device) are typical values chosen for illustration.
+
+\paragraph{Outputs.}
+The area covers about 1.5 million km², and the close swarm covers part of it during 2.3\% of the day.
+While it does, the normalised throughput grows from 0.02 with 100 devices to 0.31 with 10\,000 devices under pure ALOHA, and to 0.40 with the coverage-aware back-off.
+With 30\,000 devices pure ALOHA collapses to 0.15 while the coverage-aware back-off reaches 0.43, the qualitative result of~\cite{HFACH24} on the SARE geometry.
+
+\subsection{DTN Bundle Protocol v7 grammar (D4.5 \#9)}\label{sec:comp:bpv7}
+
+\paragraph{Role.}
+A grammar of the Bundle Protocol version~7~\cite{BFB22} for the Fandango fuzzer generates valid and boundary-case bundles to test DTN implementations.
+
+\paragraph{Notebook.}
+\nb{09-bpv7.py} generates bundles from the grammar with Fandango and encodes them in the CBOR layout of RFC~9171.
+With Fandango 1.3.1 the byte-level variant of the grammar fails on a type conversion, so the notebook generates from the text-level grammar and performs the CBOR encoding in Python, following the byte-level grammar.
+
+\paragraph{Outputs.}
+Twenty bundles per run, each encoded and decoded back as a check, written to files ready to inject into a DTN node.
+\placeholder{fuzzing campaign against a \udtn node configured with the SARE contact plan: bundles accepted and rejected, anomalies found.}
+
+\subsection{Attack trees (D4.5 \#10 and \#11)}\label{sec:comp:attacktrees}
+
+\paragraph{Role.}
+Model \#10 is an attack tree of three ways to compromise the availability of a CubeSat, adapted from~\cite{FVS21}.
+Model \#11 is a family of attack trees built from MITRE ATT\&CK campaigns, quantified with the cATM logic~\cite{NLSMB26,NLHS26}.
+They add a security view of the mission to the reliability view of \cref{sec:comp:faulttrees}.
+
+\paragraph{Notebook.}
+\nb{10-attack-trees.py} translates the CubeSat tree from its Galileo-based format into the Python attack-tree format of model \#11 automatically and computes its metrics with that library, fetched from its Zenodo artifact.
+The translation covers the static subset of Galileo the tree uses: a top-level event, AND and OR gates and basic attack steps.
+
+\paragraph{Outputs.}
+The tree has 15 gates and 18 basic steps, and two subtrees are shared, so the library evaluates it through a binary decision diagram.
+The file carries no attributes, so the notebook gives every step the same probability $p$ and cost 1.
+The cheapest successful attack takes 9 steps, and the most likely one succeeds with probability $p^9$.
+Hardening any one of the five steps under the shared subtree \texttt{IGP} (to probability 0.01) lowers the probability of the most likely attack by 98\% for $p=0.5$, while hardening any other step leaves it unchanged.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Integration Points}\label{sec:integration}
+
+The models connect through the exports of \cpd and through a few small adapters in the demonstrator repository.
+
+\paragraph{Scenario to scheduler (WP3 to WP1).}
+The scheduler reads access and sunlight windows as STK access reports with UTCG timestamps.
+The sunlight export of \cpd already writes this layout (start, stop and duration per window).
+For the access windows, an adapter rewrites the STK-style access export of \cpd into the column layout of the scheduler and generates its TOML configuration: one task per window type, with the power demands of the transponder model.
+
+\paragraph{Scenario to routing (WP3).}
+\cpd writes the contact plan as ION \texttt{a contact} commands.
+The D3.3 converter reads these commands, with a success probability per contact as an extra field, and builds a \modest model for a given source, destination and number of bundle copies, with acknowledged or unacknowledged transmissions.
+The \modest simulator \texttt{modes} then runs LSS or Q-learning on the model.
+The converter allows one contact per node and time slot, so the adapter first makes the plan conflict-free.
+It cuts time at every contact boundary and every 10\,min, gives each ground station a satellite in view (downlink is the purpose of the mission), and pairs the remaining satellites over the ISL, rotating the pair.
+\cpd's own fair contact plan design is available as an alternative; it shares each interface fairly, so a short ground pass can lose its slot to an ISL.
+
+\paragraph{Reliability to routing (WP2 to WP3).}
+The routing models need a success probability per contact.
+The demonstrator can derive it from the fault tree of \cref{sec:comp:faulttrees}, which assigns failure probabilities to the GSL and ISL of each satellite and to each ground station.
+A contact then succeeds with the probability that both of its endpoints work during the window.
+This makes the reliability model of WP2 a direct input of the routing analysis of WP3, on the same mission.
+\placeholder{confirm once the open-format fault tree from RWTH is available; until then the notebook uses one probability per link class.}
+
+\paragraph{Scenario to the DTN stack.}
+The same ION contact plan configures a \udtn node, which receives the bundles generated from the BPv7 grammar.
+
+\paragraph{Scenario to the IoT tier and to visualisation.}
+The coverage of the area of interest by the satellites of the scenario drives the LoRaWAN throughput model, and the \cpd web application and its IPN-V export render the swarm, the stations and the contacts in 3D.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{INVAP Test-Bed}\label{sec:invap}
+
+O4.6 foresees the validation of the mission-level model in a modular, high-fidelity test-bed provided by INVAP, with hardware in the loop for GNC components.
+As agreed at the 18th General Assembly, this section describes the test-bed and how the outputs of the demonstrator could enter it, without running tests on it.
+
+\placeholder{text from INVAP (Leonardo Handsztok), about half a page with a figure if possible: the test-bed facilities, what they can test with hardware in the loop, and the scenarios they support.}
+
+\paragraph{Interface with the demonstrator.}
+The demonstrator produces three artifacts a test-bed run could consume: the contact plan of the mission (\cpd), the activity schedule with its battery trace (scheduler), and the routing policy with its predicted delivery probability (\modest).
+A run would execute the flight software against the plan and the schedule and compare the observed behaviour with the predictions of the models.
+\placeholder{adjust to the interfaces INVAP describes.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Running the Artifact}\label{sec:running}
+
+The demonstrator lives in the repository \url{https://github.com/juanfraire/mission-demonstrator}.
+\placeholder{the repository is private for now; make it public and archive a release on Zenodo with a DOI before submission.}
+
+\paragraph{Quick start.}
+With Docker installed, three commands build and start both services:
+\begin{verbatim}
+git clone https://github.com/juanfraire/mission-demonstrator
+cd mission-demonstrator
+docker compose up --build
+\end{verbatim}
+The \cpd web application then runs at \url{http://localhost:7860}, with the SARE scenarios in its scenario list, and JupyterLab at \url{http://localhost:8888}.
+JupyterLab runs without an access token, so the services are meant for a local machine.
+The notebooks also run without Docker, from a Python 3.13 environment with the package of the repository installed.
+
+\paragraph{Repository contents.}
+The repository holds the Compose file and the two images, the SARE scenario files, the adapters, the notebooks, and the source of this document.
+
+\paragraph{Licences.}
+The code of the demonstrator is released under the MIT licence, as are \cpd, the transponder model, the D3.3 routing package and the LoRaWAN simulator.
+The \modest toolset is free of charge, but its licence does not permit redistribution.
+The image therefore downloads it from its website when it is built, and the built image is not published.
+The attack-tree library of model \#11 is fetched from its Zenodo record at build time as well.
+SAFEST and COMPASS are third-party tools outside the image, and their models ship as files.
+\placeholder{licence of the scheduler code (MIT proposed, requested from USAAR).}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Conclusions}\label{sec:conclusions}
+
+D4.6 integrates the results of MISSION in one demonstrator built around a single mission scenario.
+The SARE maritime-surveillance swarm, defined with INVAP and CONAE, connects the work packages: \cpd computes its contacts, the scheduler plans its energy use, the fault tree assesses its reliability, the routing models evaluate data delivery over its links, and the attack trees, the DTN grammar and the IoT model add security, protocol testing and data collection.
+All of it reuses models the consortium already delivered in D4.5, and all of it runs from one container that anyone can start.
+On SARE, the D1.3 scheduler plans a satellite's downlinks and ISL sessions on \cpd windows within its battery limits, Q-learning learns the optimal delivery policy of the contact plan while LSS bounds it from below, and the attack-tree analysis singles out the shared subtree \texttt{IGP} as the part worth hardening.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{splncs04h} % splncs04 with ties between initials; see the file header
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,144 @@
+\usepackage[T1]{fontenc}
+\usepackage[top=27.5mm,bottom=27.5mm,left=20mm,right=20mm,headheight=13.75mm,headsep=4mm,footskip=10mm]{geometry}
+
+\usepackage{XCharter}
+
+% Maths; must come before cleveref (mathtools, if needed, can still be loaded later)
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+
+\usepackage{hyperref}
+\pdfstringdefDisableCommands{\def\newline{ }}% manual breaks in \dauthor
+\usepackage{cleveref}
+\urlstyle{same} % URLs in the body font, matching how splncs04 typesets DOIs
+% splncs04 emits \doi{...} as plain text; make it a link in the same style.
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{https://doi.org/#1}}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[style=iso]{datetime2}
+\usepackage{lastpage}
+\usepackage{wrapfig}
+\usepackage{etoolbox}
+% cite sorts and compresses numeric citations: [4,9,3] -> [3,4,9]; it is incompatible with biblatex (used by D2.4)
+\makeatletter\AtEndPreamble{\@ifpackageloaded{biblatex}{}{\usepackage{cite}}}\makeatother
+\usepackage{xstring}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\hypersetup{
+    colorlinks,
+    linkcolor={red!50!black},
+    citecolor={blue!50!black},
+    urlcolor={blue!80!black}
+}
+
+% Headers and footers
+\usepackage{fancyhdr}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\pagestyle{fancy}
+\lhead{\includegraphics[width=2cm]{mission-logo.pdf}}
+\chead{}
+\rhead{\strut Deliverable D\dnumber:\\\dtitle\strut\vspace{-2pt}}
+\lfoot{\parbox{1.0cm}{\includegraphics[width=1.0cm]{eu.pdf}}
+\parbox{12.5cm}{\footnotesize This project has received funding from the European Union's Horizon 2020 research and innovation programme under the Marie Skłodowska-Curie grant agreement No.\ 101008233.}}
+\cfoot{}
+\rfoot{Page \thepage{}/\pageref*{LastPage}}
+
+% Table of contents
+\setcounter{tocdepth}{3}
+\newcounter{sectocnonumdepth}
+\setcounter{sectocnonumdepth}{2}
+\makeatletter
+\def\@dottedtocline#1#2#3#4#5{%
+  \ifnum #1>\c@tocdepth \else
+    \vskip \z@ \@plus.2\p@
+    {\ifnum #1>\c@sectocnonumdepth \def\numberline##1{}\fi%
+     \leftskip #2\relax \rightskip \@tocrmarg \parfillskip -\rightskip
+     \parindent #2\relax\@afterindenttrue
+     \interlinepenalty\@M
+     \leavevmode
+     \@tempdima #3\relax
+     \advance\leftskip \@tempdima \null\nobreak\hskip -\leftskip
+     {#4}\nobreak
+     \leaders\hbox{$\m@th
+        \mkern \@dotsep mu\hbox{.}\mkern \@dotsep
+        mu$}\hfill
+     \nobreak
+     \hb@xt@\@pnumwidth{\hfil\normalfont \normalcolor #5}%
+     \par}%
+  \fi}
+\makeatother
+
+% Reduce space above \paragraphs
+\makeatletter
+\renewcommand{\paragraph}{%
+  \@startsection{paragraph}{4}%
+  {\z@}{1ex \@plus 0.5ex \@minus .1ex}{-1em}%
+  {\normalfont\normalsize\bfseries}%
+}
+\makeatother
+
+% Metadata
+\title{MISSION Deliverable D\dnumber: \dtitle}
+\author{\dauthor}
+\date{\dsubmissiondate}
+
+% Title
+\newcommand{\dmaketitlepagestart}{\pagestyle{empty}
+\ifdef{\dcontributors}{\providecommand{\dcontibutors}{\dcontributors}}{}% accept both spellings
+\begin{centering}
+~\vspace{0cm}
+
+\includegraphics[width=6cm]{mission-logo.pdf}%
+\vspace{1cm}
+
+{\Large Deliverable D\dnumber}\\[10pt]
+{\huge \dtitle}\\[10pt]
+%{\large (Version \dversion, \today)}
+
+\end{centering}
+\vfill
+\textbf{Deliverable}\\[6pt]
+\begin{tabular}{p{3.2cm}p{4.35cm}p{3.2cm}p{4.75cm}}
+\textit{Number and title:} & \multicolumn{3}{l}{D\dnumber\ -- \dtitle}\\
+\textit{Work package:} & \multicolumn{3}{l}{\dworkpackage}\\[4pt]
+\ifdef{\deditor}{\textit{Editor:} & \multicolumn{3}{l}{\deditor}\\[4pt]}{}
+\ifdef{\dauthor}{\textit{Lead author\IfSubStr{\dauthor}{,}{s}{}:} & \multicolumn{3}{p{13.1cm}}{\raggedright\dauthor}\tabularnewline}{}
+\ifdef{\dcontibutors}{\textit{Contributors:} & \multicolumn{3}{p{13.1cm}}{\dcontibutors}\\}{}
+\ifdef{\dreviewers}{\textit{Reviewer\IfSubStr{\dreviewers}{,}{s}{}:} & \multicolumn{3}{p{13.1cm}}{\raggedright\dreviewers}\tabularnewline[4pt]}{}
+\textit{Due date\ifdef{\dduedatenew}{ (GA)}{}:} & \dduemonth\ifdef{\dduedatenew}{\ (\dduedate)}{} & \textit{Dissemination level:} & \ddissem\\
+\ifdef{\dduedatenew}{\textit{Due date (revised):}}{} & \ifdef{\dduedatenew}{\dduedatenew}{(\dduedate)} & \textit{Version:} & \dversion\ifdef{\dstatus}{\ (\dstatus)}{}\\
+\textit{Submission date:} & \dsubmissiondate & \textit{Pages:} & \pageref*{LastPage}\\
+\end{tabular}
+
+\medskip
+\textbf{Version history}\\[4pt]
+\begin{tabular}{cll}
+\textit{\small Version} & \textit{\small Date} & \textit{\small Notes}\\
+}
+
+\newcommand{\dmaketitlepageend}{
+\end{tabular}
+
+\medskip
+\textbf{Project}\\[6pt]
+\begin{tabular}{p{1.75cm}p{6cm}p{1.75cm}p{6cm}}
+\textit{Title:} & \multicolumn{3}{l}{Models in Space Systems: Integration, Operation, and Networking}\\
+\textit{Acronym:} & MISSION & \textit{Start date:} & 01-10-2021\\
+\textit{GA no.:} & 101008233 & \textit{Duration:} & 63 months\\
+\textit{Call:} & H2020-MSCA-RISE-2020 & \textit{Website:} & \href{https://mission-project.eu/}{mission-project.eu}
+\end{tabular}
+
+\bigskip
+\parbox{1.4cm}{\includegraphics[width=1.35cm]{eu.pdf}}
+\parbox{15.5cm}{This project has received funding from the European Union's Horizon 2020 research and\\ innovation programme under the Marie Skłodowska-Curie grant agreement No.\ 101008233.}
+
+This document reflects only the authors' view.
+It does not represent the opinion of the European Union,\\ and the European Union is not responsible for any use that may be made of the information it contains.
+\vspace{-1.5cm}
+\newpage
+%\setcounter{page}{1}
+\pagestyle{fancy}}

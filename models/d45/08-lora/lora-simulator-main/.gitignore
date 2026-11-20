@@ -1,0 +1,31 @@
+# Misc
+TODO.md
+
+# Build output and logs
+target/
+/bin
+*.class
+*.log
+
+# IDE / OS metadata
+*.iml
+.idea/
+.vscode/
+.DS_Store
+
+# Python
+venv/
+.venv/
+__pycache__/
+
+# Local, non-versioned inputs (see inputs/README.md) and generated results
+/inputs/*
+!/inputs/README.md
+/results/*
+/orekit-data/
+examples/output/
+
+# Generated figures (the resource images used by the scripts are versioned)
+*.pdf
+*.png
+!scripts/resources/*.png
