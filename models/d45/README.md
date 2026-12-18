@@ -9,8 +9,8 @@ D4.5 entry number. They keep the licences of their authors.
 | `01-counter/` | #1 PRISM probabilistic counter | IISG (Zhang, Turrini) | D4.5 attachment `counter.pm` |
 | `02-transponder/` | #2 transponder ⟨A,R,E,F,P⟩ | UNC (Fraire, Madoery) | D4.5 `transponder-model.zip`; MIT (stated in the YAML) |
 | `03-scheduler/` | #3 GomX-4A resource-aware scheduler | USAAR, UNC | D4.5 `resource-aware-scheduling.zip`; licence requested (MIT proposed) |
-| `04-fault-tree/` | #4 constellation fault tree (SysML, SAFEST) | RWTH (Metzler, Noll) | D4.5 `SAFEST-Code.sysml` |
-| `05-error-model/` | #5 constellation error model (AADL/SLIM, COMPASS) | RWTH (Metzler, Noll) | D4.5 `COMPASS-Code.slim`, `.propxml` |
+| `04-fault-tree/` | #4 constellation fault tree (SysML, SAFEST) | RWTH (Metzler, Noll) | D4.5 `SAFEST-Code.sysml`; `SAFEST_FT.json`, the generated fault tree in Storm JSON, from T. Noll (18 Dec 2026, regenerated with the AND root of the SysML source; first version 25 Nov 2026) |
+| `05-error-model/` | #5 constellation error model (AADL/SLIM, COMPASS) | RWTH (Metzler, Noll) | D4.5 `COMPASS-Code.slim`, `.propxml`; `COMPASS_FT.json`, the generated fault tree in Storm JSON, from T. Noll (18 Dec 2026; first version 25 Nov 2026). One event corrected here: in AND gate `e38`, basic event `e38-2` read `Sat2 ISL`, which made the gate a superset of another cut set; it now reads `Sat1 ISL`, and the tree then matches the SAFEST tree in all 2^14 component states |
 | `07-routing/` | #7 routing in uncertain DTNs (D3.3) | UNC, UT, USAAR | `cp2modest.py` and `ex_minimal.modest` from the D3.3 artifact, Zenodo 10.5281/zenodo.18507793 (MIT) |
 | `08-lora/` | #8 multi-gateway LoRaWAN DtS-IoT | UNC (Henn et al.) | D4.5 `lora-simulator.zip`; MIT |
 | `09-bpv7/` | #9 BPv7 grammar for Fandango | D4.5 contributors | D4.5 `bpv7.fan`, `bpv7_bytes.fan` |

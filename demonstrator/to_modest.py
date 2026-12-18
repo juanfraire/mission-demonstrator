@@ -6,8 +6,9 @@ Pipeline:
    ISL alternates between the satellite pairs).
 2. The plan is cropped to a time window, nodes are renumbered 1..N, and every
    contact gets a success probability (the sixth column of the D3.3 ION format).
-   Defaults are per link class; they can be replaced by values derived from the
-   RWTH fault tree of the same system (D4.5 #4-5), which is the WP2 -> WP3 link.
+   Defaults are per link class; the notebooks pass the values derived from the
+   component model of the RWTH fault tree (``fault_trees.contact_probabilities``),
+   which is the WP2 -> WP3 link.
 3. ``cp2modest`` (D3.3) turns the plan into a Modest model whose property
    ``PmaxSuccess`` is the maximum probability that the bundle reaches its
    destination.
@@ -155,7 +156,9 @@ def build(run: P.Run, out_dir: str | Path, src: str = "LEO2", dst: str = "CETT",
     ``method`` is ``"gsl-first"`` (default, see ``gsl_first_plan``) or ``"fcp"``
     (CPD's fair contact plan design with ``slot_s`` as its re-matching period).
     """
-    prob = {**DEFAULT_PROB, **(prob or {})}
+    # cp2modest writes the failure weight of a contact as round(1 - p, 2), so only
+    # probabilities with two decimals are encoded exactly: round them here.
+    prob = {k: round(v, 2) for k, v in {**DEFAULT_PROB, **(prob or {})}.items()}
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
     rate = max(1, int(run.scenario.nodes[0].data_rate_bps // 8))
@@ -208,7 +211,7 @@ def build(run: P.Run, out_dir: str | Path, src: str = "LEO2", dst: str = "CETT",
 
 
 _PROB_RE = re.compile(r"Estimated (?:max\. )?probability:\s*([0-9.eE+-]+)")
-_CI_RE = re.compile(r"confidence interval:\s*\[([0-9.eE+-]+),\s*([0-9.eE+-]+)\]")
+_CI_RE = re.compile(r"(?i)confidence interval:\s*\[([0-9.eE+-]+),\s*([0-9.eE+-]+)\]")
 
 
 def _parse(text: str) -> dict:
@@ -216,6 +219,16 @@ def _parse(text: str) -> dict:
     ci = _CI_RE.search(text)
     return {"p": float(m.group(1)) if m else None,
             "ci": (float(ci.group(1)), float(ci.group(2))) if ci else None}
+
+
+_EXACT_RE = re.compile(r"Probability:\s*([0-9.eE+-]+)")
+
+
+def exact(case: RoutingCase, timeout: int = 600) -> float:
+    """Exact maximum delivery probability with the Modest model checker ``mcsta``."""
+    r = subprocess.run([modest_binary(), "mcsta", str(case.modest_path)],
+                       capture_output=True, text=True, timeout=timeout)
+    return float(_EXACT_RE.search(r.stdout + r.stderr).group(1))
 
 
 def lss(case: RoutingCase, runs: int = 1000, schedulers: int = 1000,

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 624" width="1200" height="624" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4a5568"/></marker></defs>
+<rect width="1200" height="624" fill="white"/>
+<text x="150.0" y="38" text-anchor="middle" font-size="13" font-weight="bold" letter-spacing="1.5" fill="#4a5568">ONE MISSION SCENARIO</text>
+<text x="470.0" y="38" text-anchor="middle" font-size="13" font-weight="bold" letter-spacing="1.5" fill="#4a5568">THE HUB (D4.5 #6)</text>
+<text x="950.0" y="38" text-anchor="middle" font-size="13" font-weight="bold" letter-spacing="1.5" fill="#4a5568">MODELS OF THE MOTS LIBRARY (D4.5)</text>
+<rect x="20" y="60" width="260" height="532" rx="10" fill="#fff8e6" stroke="#d9a441" stroke-width="2"/>
+<text x="40" y="96" font-size="19" fill="#7a5200" font-weight="bold">SARE swarm</text>
+<text x="40" y="126" font-size="13" fill="#7a5200" font-weight="normal">maritime surveillance,</text>
+<text x="40" y="145" font-size="13" fill="#7a5200" font-weight="normal">with INVAP and CONAE</text>
+<text x="40" y="196" font-size="15" fill="#7a5200" font-weight="bold">Space segment</text>
+<text x="40" y="220" font-size="14" fill="#5a4a2a" font-weight="normal">3 X-band SAR satellites</text>
+<text x="40" y="244" font-size="14" fill="#5a4a2a" font-weight="normal">550 km Sun-synchronous</text>
+<text x="40" y="268" font-size="14" fill="#5a4a2a" font-weight="normal">formations ST2, ST8, CT8</text>
+<text x="40" y="322" font-size="15" fill="#7a5200" font-weight="bold">Ground segment</text>
+<text x="40" y="346" font-size="14" fill="#5a4a2a" font-weight="normal">CETT (Córdoba)</text>
+<text x="40" y="370" font-size="14" fill="#5a4a2a" font-weight="normal">Tolhuin (Tierra del Fuego)</text>
+<text x="40" y="424" font-size="15" fill="#7a5200" font-weight="bold">Area of interest</text>
+<text x="40" y="448" font-size="14" fill="#5a4a2a" font-weight="normal">Argentina's fishing area</text>
+<text x="40" y="502" font-size="15" fill="#7a5200" font-weight="bold">Link constraints</text>
+<text x="40" y="526" font-size="14" fill="#5a4a2a" font-weight="normal">range, elevation mask,</text>
+<text x="40" y="550" font-size="14" fill="#5a4a2a" font-weight="normal">Earth occlusion</text>
+<rect x="340" y="60" width="260" height="532" rx="10" fill="#0f766e" stroke="#0b5a54" stroke-width="2"/>
+<text x="360" y="96" font-size="19" fill="white" font-weight="bold">Contact Plan Designer</text>
+<text x="360" y="126" font-size="13" fill="#d5efec" font-weight="normal">open source, web app and library</text>
+<rect x="360" y="156" width="220" height="68" rx="7" fill="white"/>
+<text x="374" y="184" font-size="15" fill="#0b5a54" font-weight="bold">Contact plan</text>
+<text x="374" y="206" font-size="12.5" fill="#35504d" font-weight="normal">satellite–station, ISL, SAR access</text>
+<rect x="360" y="240" width="220" height="68" rx="7" fill="white"/>
+<text x="374" y="268" font-size="15" fill="#0b5a54" font-weight="bold">Access windows</text>
+<text x="374" y="290" font-size="12.5" fill="#35504d" font-weight="normal">per satellite and target</text>
+<rect x="360" y="324" width="220" height="68" rx="7" fill="white"/>
+<text x="374" y="352" font-size="15" fill="#0b5a54" font-weight="bold">Sunlight windows</text>
+<text x="374" y="374" font-size="12.5" fill="#35504d" font-weight="normal">per satellite</text>
+<rect x="360" y="408" width="220" height="68" rx="7" fill="white"/>
+<text x="374" y="436" font-size="15" fill="#0b5a54" font-weight="bold">Geometry</text>
+<text x="374" y="458" font-size="12.5" fill="#35504d" font-weight="normal">ranges, coverage, 3D scene</text>
+<rect x="360" y="492" width="220" height="68" rx="7" fill="white"/>
+<text x="374" y="520" font-size="15" fill="#0b5a54" font-weight="bold">Exports</text>
+<text x="374" y="542" font-size="12.5" fill="#35504d" font-weight="normal">ION · HDTN · TVR · STK reports</text>
+<line x1="280" y1="326.0" x2="338" y2="326.0" stroke="#4a5568" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="600" y1="326.0" x2="660" y2="326.0" stroke="#4a5568" stroke-width="2.5"/>
+<line x1="660" y1="88.0" x2="660" y2="428.0" stroke="#4a5568" stroke-width="2.5"/>
+<line x1="660" y1="88.0" x2="718" y2="88.0" stroke="#4a5568" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="660" y1="156.0" x2="718" y2="156.0" stroke="#4a5568" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="660" y1="224.0" x2="718" y2="224.0" stroke="#4a5568" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="660" y1="292.0" x2="718" y2="292.0" stroke="#4a5568" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="660" y1="360.0" x2="718" y2="360.0" stroke="#4a5568" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="660" y1="428.0" x2="718" y2="428.0" stroke="#4a5568" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="720" y="60.0" width="460" height="56" rx="8" fill="#e7effa" stroke="#3f78c0" stroke-width="2"/>
+<text x="736" y="84.0" font-size="15" font-weight="bold" fill="#173a6b">Transponder ⟨A,R,E,F,P⟩</text>
+<text x="736" y="104.0" font-size="12.5" fill="#173a6b">A part: link constraints · P part: power demands</text>
+<text x="1166" y="84.0" text-anchor="end" font-size="12.5" font-weight="bold" fill="#173a6b">#2 · WP3</text>
+<rect x="720" y="128.0" width="460" height="56" rx="8" fill="#e8f6ee" stroke="#2e9e62" stroke-width="2"/>
+<text x="736" y="152.0" font-size="15" font-weight="bold" fill="#14522f">Resource-aware scheduler</text>
+<text x="736" y="172.0" font-size="12.5" fill="#14522f">reads access and sunlight windows</text>
+<text x="1166" y="152.0" text-anchor="end" font-size="12.5" font-weight="bold" fill="#14522f">#3 · WP1</text>
+<rect x="720" y="196.0" width="460" height="56" rx="8" fill="#fdf0e2" stroke="#e08a2c" stroke-width="2"/>
+<text x="736" y="220.0" font-size="15" font-weight="bold" fill="#7a4208">Fault tree and error model</text>
+<text x="736" y="240.0" font-size="12.5" fill="#7a4208">same swarm · gives contact success probabilities</text>
+<text x="1166" y="220.0" text-anchor="end" font-size="12.5" font-weight="bold" fill="#7a4208">#4–5 · WP2</text>
+<rect x="720" y="264.0" width="460" height="56" rx="8" fill="#e7effa" stroke="#3f78c0" stroke-width="2"/>
+<text x="736" y="288.0" font-size="15" font-weight="bold" fill="#173a6b">Routing under uncertainty (LSS, QL)</text>
+<text x="736" y="308.0" font-size="12.5" fill="#173a6b">reads the contact plan with probabilities</text>
+<text x="1166" y="288.0" text-anchor="end" font-size="12.5" font-weight="bold" fill="#173a6b">#7 · WP3</text>
+<rect x="720" y="332.0" width="460" height="56" rx="8" fill="#e7effa" stroke="#3f78c0" stroke-width="2"/>
+<text x="736" y="356.0" font-size="15" font-weight="bold" fill="#173a6b">LoRaWAN direct-to-satellite IoT</text>
+<text x="736" y="376.0" font-size="12.5" fill="#173a6b">reads coverage of the fishing area</text>
+<text x="1166" y="356.0" text-anchor="end" font-size="12.5" font-weight="bold" fill="#173a6b">#8 · WP3</text>
+<rect x="720" y="400.0" width="460" height="56" rx="8" fill="#e7effa" stroke="#3f78c0" stroke-width="2"/>
+<text x="736" y="424.0" font-size="15" font-weight="bold" fill="#173a6b">BPv7 grammar, fuzzing µD3TN</text>
+<text x="736" y="444.0" font-size="12.5" fill="#173a6b">reads the contact plan (ION format)</text>
+<text x="1166" y="424.0" text-anchor="end" font-size="12.5" font-weight="bold" fill="#173a6b">#9 · WP3</text>
+<rect x="720" y="468.0" width="460" height="56" rx="8" fill="#fdf0e2" stroke="#e08a2c" stroke-width="2"/>
+<text x="736" y="492.0" font-size="15" font-weight="bold" fill="#7a4208">Attack trees</text>
+<text x="736" y="512.0" font-size="12.5" fill="#7a4208">security view of one spacecraft</text>
+<text x="1166" y="492.0" text-anchor="end" font-size="12.5" font-weight="bold" fill="#7a4208">#10–11 · WP2</text>
+<rect x="720" y="536.0" width="460" height="56" rx="8" fill="#fdf0e2" stroke="#e08a2c" stroke-width="2"/>
+<text x="736" y="560.0" font-size="15" font-weight="bold" fill="#7a4208">Probabilistic counter</text>
+<text x="736" y="580.0" font-size="12.5" fill="#7a4208">on-board hardware at bit level</text>
+<text x="1166" y="560.0" text-anchor="end" font-size="12.5" font-weight="bold" fill="#7a4208">#1 · WP2</text>
+</svg>

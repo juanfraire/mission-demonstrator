@@ -1,6 +1,7 @@
 # MISSION D4.6 demonstrator: `docker compose up --build`, then open
 #   http://localhost:7860  Contact Plan Designer with the SARE scenarios
 #   http://localhost:8888  JupyterLab, one notebook per D4.5 model
+#   ud3tn (MTCP :4224)     µD3TN node fuzzed by notebook 09
 #
 # Building the `lab` image downloads the Modest Toolset, whose licence does not
 # permit redistribution: build locally, do not push the image to a public registry.
@@ -27,3 +28,24 @@ services:
       - ./out:/work/out
     environment:
       CPD_URL: http://localhost:7860
+      # notebook 09: the µD3TN node below, reached by service name; it reaches the
+      # harness (the satellites' MTCP listeners, ports 4225-4227) as "lab"
+      UD3TN_HOST: ud3tn
+      UD3TN_NEIGHBOUR_HOST: lab
+      UD3TN_LOG: /work/out/ud3tn/ud3tn.log
+
+  # µD3TN (v0.15.2) as the SARE CETT station, target of the BPv7 fuzzing campaign.
+  # Log in out/ud3tn/ud3tn.log. From the host: MTCP 127.0.0.1:4224, AAP 2.0 127.0.0.1:4242,
+  # and the node reaches a harness running on the host as host.docker.internal.
+  ud3tn:
+    build:
+      context: .
+      dockerfile: docker/ud3tn/Dockerfile
+    platform: linux/amd64
+    ports:
+      - "4224:4224"
+      - "4242:4242"
+    volumes:
+      - ./out/ud3tn:/log
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

@@ -1,0 +1,103 @@
+{
+  "contacts": {
+    "model": "Light-time-corrected contact and link model (Contact Plan Designer)",
+    "d45": "#6",
+    "partners": "UNC",
+    "summary": "When can each satellite talk to each ground station and to the other satellites, given orbital geometry, range, antenna cone, minimum elevation and occlusion by the Earth?",
+    "links": [
+      { "title": "Artifact & Report: Link Models for Efficiency", "venue": "MISSION deliverable D3.4", "year": 2026, "url": "https://mission-project.eu/deliverables/d34-link-models-efficiency.pdf", "kind": "deliverable" },
+      { "title": "Contact Plan Designer (source code, MIT licence)", "venue": "Inria GitLab", "year": null, "url": "https://gitlab.inria.fr/jfraire/contact-plan-designer", "kind": "code" },
+      { "title": "Contact Plan Designer (hosted instance)", "venue": "contact-plan-designer.space", "year": null, "url": "https://contact-plan-designer.space/", "kind": "artifact" }
+    ]
+  },
+  "energy": {
+    "model": "GomX-4A resource-aware scheduling model",
+    "d45": "#3",
+    "partners": "USAAR, UNC",
+    "summary": "Which passes, radar acquisitions and inter-satellite sessions can a satellite carry out without its battery falling below a safe charge?",
+    "links": [
+      { "title": "Tool & Manual: Resource-Aware Scheduling", "venue": "MISSION deliverable D1.3", "year": 2026, "url": "https://mission-project.eu/deliverables/d13-resource-aware-scheduling.pdf", "kind": "deliverable" },
+      { "title": "Managing Fleets of LEO Satellites: Nonlinear, Optimal, Efficient, Scalable, Usable, and Robust", "venue": "IEEE Trans. Comput.-Aided Des. Integr. Circuits Syst. 39(11)", "year": 2020, "url": "https://doi.org/10.1109/TCAD.2020.3012751", "kind": "paper" },
+      { "title": "On the Automation, Optimization, and In-Orbit Validation of Intelligent Satellite Constellation Operations", "venue": "AIAA/USU SmallSat 2021", "year": 2021, "url": "https://doi.org/10.26077/f969-6f17", "kind": "paper" }
+    ]
+  },
+  "routing": {
+    "model": "Deep-RL/GNN routing model for uncertain DTNs (GROGU) and the D3.3 routing package",
+    "d45": "#7",
+    "partners": "UNC, UT, USAAR",
+    "summary": "Which forwarding decisions give a bundle the best chance of reaching the ground when each contact may fail?",
+    "links": [
+      { "title": "Artifact & Tool: Replication Models", "venue": "MISSION deliverable D3.3", "year": 2026, "url": "https://mission-project.eu/deliverables/d33-replication-models.pdf", "kind": "deliverable" },
+      { "title": "Uncertainty-Aware Routing in Delay-Tolerant Networks: Artifact and Reproducibility Package", "venue": "Zenodo", "year": 2026, "url": "https://doi.org/10.5281/zenodo.18507793", "kind": "artifact" },
+      { "title": "Deep Reinforcement Learning for Routing in Uncertain DTNs with Graph Neural Networks", "venue": "IEEE WiSEE 2025", "year": 2025, "url": "https://doi.org/10.1109/WiSEE57913.2025.11229839", "kind": "paper" },
+      { "title": "Deep Reinforcement Learning for Routing in Uncertain DTNs with Graph Neural Networks (open copy)", "venue": "HAL hal-05413586", "year": 2025, "url": "https://hal.science/hal-05413586", "kind": "paper" }
+    ]
+  },
+  "reliability": {
+    "model": "Satellite constellation fault tree model (SysML, SAFEST) and error model (AADL/SLIM, COMPASS)",
+    "d45": "#4, #5",
+    "partners": "RWTH",
+    "summary": "Which combinations of component failures leave the swarm with no satellite that can lead with a ground link and obtain SAR data?",
+    "links": [
+      { "title": "Report: Fault Tree Applications", "venue": "MISSION deliverable D2.3", "year": 2025, "url": "https://mission-project.eu/deliverables/d23-fault-tree-applications.pdf", "kind": "deliverable" },
+      { "title": "Fault Tree Analysis of Satellite Constellations (slides)", "venue": "MISSION Workshop at ETAPS 2026", "year": 2026, "url": "https://mission-project.eu/etaps2026/Noll_FTA.pdf", "kind": "paper" },
+      { "title": "Evaluating Tool Support for Fault Tree Analysis of Satellite Constellations", "venue": "Bachelor's thesis, RWTH Aachen University", "year": 2025, "url": "https://doi.org/10.18154/RWTH-2025-09682", "kind": "paper" }
+    ]
+  },
+  "security": {
+    "model": "Cyberattacks on a nanosatellite (CubeSat attack tree), analysed with the attack-tree library of the MITRE ATT&CK templates",
+    "d45": "#10, #11",
+    "partners": "UT, DTU",
+    "summary": "Which attack steps against a CubeSat are worth hardening to make its cheapest and most likely attacks fail?",
+    "links": [
+      { "title": "CubeSat Security Attack Tree Analysis", "venue": "IEEE SMC-IT 2021", "year": 2021, "url": "https://doi.org/10.1109/SMC-IT51442.2021.00016", "kind": "paper" },
+      { "title": "ATM: a Logic for Quantitative Security Properties on Attack Trees (open copy, with the CubeSat case study)", "venue": "arXiv:2309.09231", "year": 2023, "url": "https://arxiv.org/abs/2309.09231", "kind": "paper" },
+      { "title": "How Hard Can It Be? Quantifying MITRE Attack Campaigns with Attack Trees and cATM Logic", "venue": "ACM Trans. Softw. Eng. Methodol. 35(10)", "year": 2026, "url": "https://doi.org/10.1145/3789665", "kind": "paper" },
+      { "title": "How hard can it be? Quantifying MITRE attack campaigns with attack trees and cATM logic (experimental reproduction package)", "venue": "Zenodo", "year": 2024, "url": "https://doi.org/10.5281/zenodo.14193935", "kind": "artifact" }
+    ]
+  },
+  "scenario": {
+    "model": "SARE maritime-surveillance swarm (Segmented Architecture case study)",
+    "d45": null,
+    "partners": "UNC, Inria, USAAR, D3TN, INVAP, CONAE",
+    "summary": "How do coverage, contacts and on-board data handling of a swarm of small SAR satellites watching Argentina's fishing area trade off across formation configurations?",
+    "links": [
+      { "title": "Quantitative analysis of segmented satellite network architectures: A maritime surveillance case study", "venue": "Computer Networks 255, 110874", "year": 2024, "url": "https://doi.org/10.1016/j.comnet.2024.110874", "kind": "paper" },
+      { "title": "Quantitative analysis of segmented satellite network architectures (author version)", "venue": "HAL hal-04762695", "year": 2024, "url": "https://hal.science/hal-04762695", "kind": "paper" }
+    ]
+  },
+  "extras": {
+    "lora": {
+      "model": "Multi-gateway LoRaWAN throughput model for direct-to-satellite IoT",
+      "d45": "#8",
+      "partners": "UNC",
+      "summary": "How much LoRaWAN uplink traffic from ground devices gets through when several satellites are in view at once?",
+      "links": [
+        { "title": "Multi-Gateway LoRaWAN Throughput Modeling in Direct-to-Satellite IoT Constellations (preprint)", "venue": "HAL hal-04749023", "year": 2024, "url": "https://hal.science/hal-04749023", "kind": "paper" },
+        { "title": "Artifact: MOTS Library (model #8, with the simulator attached)", "venue": "MISSION deliverable D4.5", "year": 2026, "url": "https://mission-project.eu/deliverables/d45-artifact-mots-library.pdf", "kind": "deliverable" }
+      ]
+    },
+    "counter": {
+      "model": "PRISM probabilistic counter",
+      "d45": "#1",
+      "partners": "IISG",
+      "summary": "How does a probabilistic saturating counter in on-board hardware behave when its transitions are randomised, for instance to resist prediction attacks or to model radiation-induced errors?",
+      "links": [
+        { "title": "Report and Artifact: Learning Processor Models", "venue": "MISSION deliverable D2.5", "year": 2025, "url": "https://mission-project.eu/deliverables/d25-learning-processor-models.pdf", "kind": "deliverable" },
+        { "title": "Synthesizing Probabilistic Saturating Counters with Differentially Private Formal Guarantees", "venue": "ATVA 2026", "year": 2026, "url": "https://doi.org/10.1007/978-3-032-45597-0_7", "kind": "paper" },
+        { "title": "Synthesizing Probabilistic Saturating Counters with Differentially Private Formal Guarantees (open copy)", "venue": "arXiv:2608.10521", "year": 2026, "url": "https://arxiv.org/abs/2608.10521", "kind": "paper" }
+      ]
+    },
+    "bpv7": {
+      "model": "DTN Bundle Protocol v7 grammar for the Fandango fuzzer",
+      "d45": "#9",
+      "partners": "D3TN",
+      "summary": "Does a DTN implementation handle valid and boundary-case BPv7 bundles generated from a formal grammar correctly?",
+      "links": [
+        { "title": "Bundle Protocol Version 7 (RFC 9171)", "venue": "IETF RFC 9171", "year": 2022, "url": "https://doi.org/10.17487/RFC9171", "kind": "paper" },
+        { "title": "Fandango grammar-based fuzzer", "venue": "fandango-fuzzer.github.io", "year": null, "url": "https://fandango-fuzzer.github.io/", "kind": "code" },
+        { "title": "Artifact: MOTS Library (model #9, with the grammar files attached)", "venue": "MISSION deliverable D4.5", "year": 2026, "url": "https://mission-project.eu/deliverables/d45-artifact-mots-library.pdf", "kind": "deliverable" }
+      ]
+    }
+  }
+}

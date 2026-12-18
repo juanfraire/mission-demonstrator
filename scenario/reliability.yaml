@@ -1,0 +1,16 @@
+# Component unavailabilities of the SARE swarm, per component class.
+#
+# The RWTH fault tree and error model (D4.5 #4-5) are qualitative: they fix which
+# component failures bring the mission down, and carry no failure rates. The values
+# below are illustrative and are the single source of the reliability numbers in the
+# demonstrator: notebook 04 uses them as basic-event probabilities of the fault tree,
+# and notebook 07 derives the success probability of every contact from them.
+#
+# Read each value as the probability that the component is unavailable during a
+# contact (or, for the fault tree, at a given instant).
+unavailability:
+  Core: 0.005   # platform: power, on-board computer, propulsion, software
+  Data: 0.03    # SAR payload (data acquisition sensor)
+  GSL: 0.05     # S-band ground-to-space link transponder
+  ISL: 0.02     # inter-satellite link transponder
+  GS: 0.05      # one ground station (CETT or Tolhuin)

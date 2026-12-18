@@ -7,6 +7,8 @@ __pycache__/
 
 # generated outputs (notebooks write here)
 out/
+# screenshots written by tools/shots_web.mjs (browser test)
+web/shots/
 
 # third-party sources fetched at build time (not redistributed here)
-vendor/
+/vendor/

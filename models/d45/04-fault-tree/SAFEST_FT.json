@@ -1,0 +1,1138 @@
+{
+  "toplevel": "operationalConfig",
+  "nodes": [
+    {
+      "classes": "and",
+      "data": {
+        "id": "Groundstations",
+        "name": "Groundstations",
+        "type": "and",
+        "children": [
+          "FailureGS1",
+          "FailureGS2"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "ISLSat1OR",
+        "name": "ISLSat1OR",
+        "type": "or",
+        "children": [
+          "ISLSat1",
+          "RestFailureSat1"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "ISLSat2OR",
+        "name": "ISLSat2OR",
+        "type": "or",
+        "children": [
+          "ISLSat2",
+          "RestFailureSat2"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "ISLSat3OR",
+        "name": "ISLSat3OR",
+        "type": "or",
+        "children": [
+          "ISLSat3",
+          "RestFailureSat3"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "GSLSat1OR",
+        "name": "GSLSat1OR",
+        "type": "or",
+        "children": [
+          "GSLFailureSat1",
+          "RestFailureSat1"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "GSLSat2OR",
+        "name": "GSLSat2OR",
+        "type": "or",
+        "children": [
+          "GSLFailureSat2",
+          "RestFailureSat2"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "GSLSat3OR",
+        "name": "GSLSat3OR",
+        "type": "or",
+        "children": [
+          "GSLFailureSat3",
+          "RestFailureSat3"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "DataSat1OR",
+        "name": "DataSat1OR",
+        "type": "or",
+        "children": [
+          "DataFailureSat1",
+          "RestFailureSat1"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "DataSat2OR",
+        "name": "DataSat2OR",
+        "type": "or",
+        "children": [
+          "DataFailureSat2",
+          "RestFailureSat2"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "DataSat3OR",
+        "name": "DataSat3OR",
+        "type": "or",
+        "children": [
+          "DataFailureSat3",
+          "RestFailureSat3"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "datafromSat3Sat1M",
+        "name": "datafromSat3Sat1M",
+        "type": "or",
+        "children": [
+          "DataSat3OR",
+          "ISLSat3OR",
+          "ISLSat2OR",
+          "ISLSat1OR"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "datafromSat2Sat1M",
+        "name": "datafromSat2Sat1M",
+        "type": "or",
+        "children": [
+          "DataSat2OR",
+          "ISLSat1OR",
+          "ISLSat2OR"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "and",
+      "data": {
+        "id": "datafromSat2orSat3",
+        "name": "datafromSat2orSat3",
+        "type": "and",
+        "children": [
+          "datafromSat3Sat1M",
+          "datafromSat2Sat1M"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "and",
+      "data": {
+        "id": "DataSat1",
+        "name": "DataSat1",
+        "type": "and",
+        "children": [
+          "DataSat1OR",
+          "datafromSat2orSat3"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "GroundSat1",
+        "name": "GroundSat1",
+        "type": "or",
+        "children": [
+          "GSLSat1OR",
+          "Groundstations"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "Sat1Master",
+        "name": "Sat1Master",
+        "type": "or",
+        "children": [
+          "GroundSat1",
+          "DataSat1",
+          "RestFailureSat1"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "datafromSat1Sat2M",
+        "name": "datafromSat1Sat2M",
+        "type": "or",
+        "children": [
+          "DataSat1OR",
+          "ISLSat1OR",
+          "ISLSat2OR"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "datafromSat3Sat2M",
+        "name": "datafromSat3Sat2M",
+        "type": "or",
+        "children": [
+          "DataSat3OR",
+          "ISLSat2OR",
+          "ISLSat3OR"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "and",
+      "data": {
+        "id": "datafromSat3orSat1",
+        "name": "datafromSat3orSat1",
+        "type": "and",
+        "children": [
+          "datafromSat1Sat2M",
+          "datafromSat3Sat2M"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "and",
+      "data": {
+        "id": "DataSat2",
+        "name": "DataSat2",
+        "type": "and",
+        "children": [
+          "DataSat2OR",
+          "datafromSat3orSat1"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "GroundSat2",
+        "name": "GroundSat2",
+        "type": "or",
+        "children": [
+          "GSLSat2OR",
+          "Groundstations"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "Sat2Master",
+        "name": "Sat2Master",
+        "type": "or",
+        "children": [
+          "GroundSat2",
+          "DataSat2",
+          "RestFailureSat2"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "datafromSat1Sat3M",
+        "name": "datafromSat1Sat3M",
+        "type": "or",
+        "children": [
+          "DataSat1",
+          "ISLSat1OR",
+          "ISLSat2OR",
+          "ISLSat3OR"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "datafromSat2Sat3M",
+        "name": "datafromSat2Sat3M",
+        "type": "or",
+        "children": [
+          "DataSat2",
+          "ISLSat2OR",
+          "ISLSat3OR"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "and",
+      "data": {
+        "id": "datafromSat2orSat1",
+        "name": "datafromSat2orSat1",
+        "type": "and",
+        "children": [
+          "datafromSat1Sat3M",
+          "datafromSat2Sat3M"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "and",
+      "data": {
+        "id": "dataAcquisitionSat3",
+        "name": "dataAcquisitionSat3",
+        "type": "and",
+        "children": [
+          "DataSat3OR",
+          "datafromSat2orSat1"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "GroundSat3",
+        "name": "GroundSat3",
+        "type": "or",
+        "children": [
+          "GSLSat3OR",
+          "Groundstations"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "or",
+      "data": {
+        "id": "Sat3Master",
+        "name": "Sat3Master",
+        "type": "or",
+        "children": [
+          "GroundSat3",
+          "dataAcquisitionSat3",
+          "RestFailureSat3"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "and",
+      "data": {
+        "id": "operationalConfig",
+        "name": "operationalConfig",
+        "type": "and",
+        "children": [
+          "Sat1Master",
+          "Sat2Master",
+          "Sat3Master"
+        ]
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "be",
+      "data": {
+        "id": "GSLFailureSat1",
+        "name": "GSLFailureSat1",
+        "type": "be",
+        "distribution": "exponential",
+        "rate": "0.000000001",
+        "dorm": "1",
+        "label": "GSLFailureSat1"
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "be",
+      "data": {
+        "id": "DataFailureSat1",
+        "name": "DataFailureSat1",
+        "type": "be",
+        "distribution": "exponential",
+        "rate": "0.000000001",
+        "dorm": "1",
+        "label": "DataFailureSat1"
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "be",
+      "data": {
+        "id": "ISLSat1",
+        "name": "ISLSat1",
+        "type": "be",
+        "distribution": "exponential",
+        "rate": "0.000000001",
+        "dorm": "1",
+        "label": "ISLSat1"
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "be",
+      "data": {
+        "id": "RestFailureSat1",
+        "name": "RestFailureSat1",
+        "type": "be",
+        "distribution": "exponential",
+        "rate": "0.000000001",
+        "dorm": "1",
+        "label": "RestFailureSat1"
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "be",
+      "data": {
+        "id": "GSLFailureSat2",
+        "name": "GSLFailureSat2",
+        "type": "be",
+        "distribution": "exponential",
+        "rate": "0.000000001",
+        "dorm": "1",
+        "label": "GSLFailureSat2"
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "be",
+      "data": {
+        "id": "DataFailureSat2",
+        "name": "DataFailureSat2",
+        "type": "be",
+        "distribution": "exponential",
+        "rate": "0.000000001",
+        "dorm": "1",
+        "label": "DataFailureSat2"
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "be",
+      "data": {
+        "id": "ISLSat2",
+        "name": "ISLSat2",
+        "type": "be",
+        "distribution": "exponential",
+        "rate": "0.000000001",
+        "dorm": "1",
+        "label": "ISLSat2"
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "be",
+      "data": {
+        "id": "RestFailureSat2",
+        "name": "RestFailureSat2",
+        "type": "be",
+        "distribution": "exponential",
+        "rate": "0.000000001",
+        "dorm": "1",
+        "label": "RestFailureSat2"
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "be",
+      "data": {
+        "id": "GSLFailureSat3",
+        "name": "GSLFailureSat3",
+        "type": "be",
+        "distribution": "exponential",
+        "rate": "0.000000001",
+        "dorm": "1",
+        "label": "GSLFailureSat3"
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "be",
+      "data": {
+        "id": "DataFailureSat3",
+        "name": "DataFailureSat3",
+        "type": "be",
+        "distribution": "exponential",
+        "rate": "0.000000001",
+        "dorm": "1",
+        "label": "DataFailureSat3"
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "be",
+      "data": {
+        "id": "ISLSat3",
+        "name": "ISLSat3",
+        "type": "be",
+        "distribution": "exponential",
+        "rate": "0.000000001",
+        "dorm": "1",
+        "label": "ISLSat3"
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "be",
+      "data": {
+        "id": "RestFailureSat3",
+        "name": "RestFailureSat3",
+        "type": "be",
+        "distribution": "exponential",
+        "rate": "0.000000001",
+        "dorm": "1",
+        "label": "RestFailureSat3"
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "be",
+      "data": {
+        "id": "FailureGS1",
+        "name": "FailureGS1",
+        "type": "be",
+        "distribution": "exponential",
+        "rate": "0.000000001",
+        "dorm": "1",
+        "label": "FailureGS1"
+      },
+      "group": "nodes"
+    },
+    {
+      "classes": "be",
+      "data": {
+        "id": "FailureGS2",
+        "name": "FailureGS2",
+        "type": "be",
+        "distribution": "exponential",
+        "rate": "0.000000001",
+        "dorm": "1",
+        "label": "FailureGS2"
+      },
+      "group": "nodes"
+    }
+  ],
+  "edges": [
+    {
+      "data": {
+        "id": "edge-1",
+        "source": "Groundstations",
+        "target": "FailureGS1"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-2",
+        "source": "Groundstations",
+        "target": "FailureGS2"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-3",
+        "source": "ISLSat1OR",
+        "target": "ISLSat1"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-4",
+        "source": "ISLSat1OR",
+        "target": "RestFailureSat1"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-5",
+        "source": "ISLSat2OR",
+        "target": "ISLSat2"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-6",
+        "source": "ISLSat2OR",
+        "target": "RestFailureSat2"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-7",
+        "source": "ISLSat3OR",
+        "target": "ISLSat3"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-8",
+        "source": "ISLSat3OR",
+        "target": "RestFailureSat3"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-9",
+        "source": "GSLSat1OR",
+        "target": "GSLFailureSat1"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-10",
+        "source": "GSLSat1OR",
+        "target": "RestFailureSat1"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-11",
+        "source": "GSLSat2OR",
+        "target": "GSLFailureSat2"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-12",
+        "source": "GSLSat2OR",
+        "target": "RestFailureSat2"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-13",
+        "source": "GSLSat3OR",
+        "target": "GSLFailureSat3"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-14",
+        "source": "GSLSat3OR",
+        "target": "RestFailureSat3"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-15",
+        "source": "DataSat1OR",
+        "target": "DataFailureSat1"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-16",
+        "source": "DataSat1OR",
+        "target": "RestFailureSat1"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-17",
+        "source": "DataSat2OR",
+        "target": "DataFailureSat2"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-18",
+        "source": "DataSat2OR",
+        "target": "RestFailureSat2"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-19",
+        "source": "DataSat3OR",
+        "target": "DataFailureSat3"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-20",
+        "source": "DataSat3OR",
+        "target": "RestFailureSat3"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-21",
+        "source": "datafromSat3Sat1M",
+        "target": "DataSat3OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-22",
+        "source": "datafromSat3Sat1M",
+        "target": "ISLSat3OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-23",
+        "source": "datafromSat3Sat1M",
+        "target": "ISLSat2OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-24",
+        "source": "datafromSat3Sat1M",
+        "target": "ISLSat1OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-25",
+        "source": "datafromSat2Sat1M",
+        "target": "DataSat2OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-26",
+        "source": "datafromSat2Sat1M",
+        "target": "ISLSat1OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-27",
+        "source": "datafromSat2Sat1M",
+        "target": "ISLSat2OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-28",
+        "source": "datafromSat2orSat3",
+        "target": "datafromSat3Sat1M"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-29",
+        "source": "datafromSat2orSat3",
+        "target": "datafromSat2Sat1M"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-30",
+        "source": "DataSat1",
+        "target": "DataSat1OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-31",
+        "source": "DataSat1",
+        "target": "datafromSat2orSat3"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-32",
+        "source": "GroundSat1",
+        "target": "GSLSat1OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-33",
+        "source": "GroundSat1",
+        "target": "Groundstations"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-34",
+        "source": "Sat1Master",
+        "target": "GroundSat1"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-35",
+        "source": "Sat1Master",
+        "target": "DataSat1"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-36",
+        "source": "Sat1Master",
+        "target": "RestFailureSat1"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-37",
+        "source": "datafromSat1Sat2M",
+        "target": "DataSat1OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-38",
+        "source": "datafromSat1Sat2M",
+        "target": "ISLSat1OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-39",
+        "source": "datafromSat1Sat2M",
+        "target": "ISLSat2OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-40",
+        "source": "datafromSat3Sat2M",
+        "target": "DataSat3OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-41",
+        "source": "datafromSat3Sat2M",
+        "target": "ISLSat2OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-42",
+        "source": "datafromSat3Sat2M",
+        "target": "ISLSat3OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-43",
+        "source": "datafromSat3orSat1",
+        "target": "datafromSat1Sat2M"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-44",
+        "source": "datafromSat3orSat1",
+        "target": "datafromSat3Sat2M"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-45",
+        "source": "DataSat2",
+        "target": "DataSat2OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-46",
+        "source": "DataSat2",
+        "target": "datafromSat3orSat1"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-47",
+        "source": "GroundSat2",
+        "target": "GSLSat2OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-48",
+        "source": "GroundSat2",
+        "target": "Groundstations"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-49",
+        "source": "Sat2Master",
+        "target": "GroundSat2"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-50",
+        "source": "Sat2Master",
+        "target": "DataSat2"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-51",
+        "source": "Sat2Master",
+        "target": "RestFailureSat2"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-52",
+        "source": "datafromSat1Sat3M",
+        "target": "DataSat1"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-53",
+        "source": "datafromSat1Sat3M",
+        "target": "ISLSat1OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-54",
+        "source": "datafromSat1Sat3M",
+        "target": "ISLSat2OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-55",
+        "source": "datafromSat1Sat3M",
+        "target": "ISLSat3OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-56",
+        "source": "datafromSat2Sat3M",
+        "target": "DataSat2"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-57",
+        "source": "datafromSat2Sat3M",
+        "target": "ISLSat2OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-58",
+        "source": "datafromSat2Sat3M",
+        "target": "ISLSat3OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-59",
+        "source": "datafromSat2orSat1",
+        "target": "datafromSat1Sat3M"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-60",
+        "source": "datafromSat2orSat1",
+        "target": "datafromSat2Sat3M"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-61",
+        "source": "dataAcquisitionSat3",
+        "target": "DataSat3OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-62",
+        "source": "dataAcquisitionSat3",
+        "target": "datafromSat2orSat1"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-63",
+        "source": "GroundSat3",
+        "target": "GSLSat3OR"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-64",
+        "source": "GroundSat3",
+        "target": "Groundstations"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-65",
+        "source": "Sat3Master",
+        "target": "GroundSat3"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-66",
+        "source": "Sat3Master",
+        "target": "dataAcquisitionSat3"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-67",
+        "source": "Sat3Master",
+        "target": "RestFailureSat3"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-68",
+        "source": "operationalConfig",
+        "target": "Sat1Master"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-69",
+        "source": "operationalConfig",
+        "target": "Sat2Master"
+      },
+      "group": "edges"
+    },
+    {
+      "data": {
+        "id": "edge-70",
+        "source": "operationalConfig",
+        "target": "Sat3Master"
+      },
+      "group": "edges"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "file": "bed.m4a",
+  "sampleRate": 48000,
+  "loopStart": 0.5,
+  "loopEnd": 72.5,
+  "loopSeconds": 72.0,
+  "lufs": -20.1,
+  "chordSeconds": 18.0,
+  "chords": [
+    {
+      "name": "Dmaj9",
+      "tones": [
+        62,
+        66,
+        69,
+        74,
+        76,
+        81
+      ]
+    },
+    {
+      "name": "Bm9",
+      "tones": [
+        62,
+        66,
+        69,
+        71,
+        74,
+        78
+      ]
+    },
+    {
+      "name": "Gmaj9",
+      "tones": [
+        62,
+        66,
+        67,
+        71,
+        74,
+        79
+      ]
+    },
+    {
+      "name": "A6/9",
+      "tones": [
+        61,
+        64,
+        66,
+        69,
+        73,
+        76
+      ]
+    }
+  ],
+  "seed": 46
+}
