@@ -513,7 +513,8 @@ The coverage of the area of interest by the satellites of the scenario drives th
 The online demonstrator, \emph{MISSION Control}, is a web page that shows the SARE day in 3D and lets a visitor play the role of the mission operator (\cref{fig:web}).
 It is available at \url{https://mission-project.eu/demonstrator/}.
 It needs no installation and no server-side computation: a bake script runs the pipeline of \cref{sec:components} once and writes its results as small data files (about 280\,kB), and the page reads only those files.
-Every number on screen therefore comes from a model of the MOTS library.
+Every model result on screen therefore comes from a model of the MOTS library.
+The page itself works out only the telemetry of each pass, from the satellite positions of \cpd and the X-band link budget of the SARE study~\cite{FHSOH+24}.
 A badge that stays on screen states that the results are precomputed with the library, and opens a list of which values are computed, which are chosen for illustration, and which belong to the game.
 
 \begin{figure}[ht]
@@ -521,12 +522,14 @@ A badge that stays on screen states that the results are precomputed with the li
 \includegraphics[width=0.495\textwidth]{web-explore.jpg}\hfill
 \includegraphics[width=0.495\textwidth]{web-routing.jpg}
 \caption{The online demonstrator.
-Left: the SARE swarm over the fishing area, with its live ground and inter-satellite links and the pass timeline.
+Left: the SARE swarm at 21:41~UTC, during passes over both stations, with its live ground and inter-satellite links, the coverage of the fishing area since midnight, the telemetry card of each pass, and the pass timeline.
 Right: the routing challenge after an attempt, with the route of the visitor in yellow and the exact optimum of the model in green.}\label{fig:web}
 \end{figure}
 
 The 3D scene fills the window at all times, and the controls float over it: a top bar with the challenges, the timeline of the day at the bottom, and one compact card.
-The scene shows the Earth with day and night, the three satellites on their orbits, the two stations with their visibility circles, the fishing area with the radar swath, and the links that are up at each instant, for the three formations.
+The scene shows the Earth with day and night, the Sun and the Moon at their positions of the hour, the three satellites on their orbits, the two stations with their visibility circles and antennas that track each pass, the fishing area with the radar swath, and the links that are up at each instant, for the three formations.
+Tiles over the fishing area count the radar looks at each of its points since midnight, so the coverage builds up as the day runs.
+During a pass, a card per station gives the elevation, azimuth, range, Doppler shift, signal-to-noise ratio and data rate of the ground link.
 The page opens with a title sequence and offers a guided tour of about one minute, which introduces the project, the published SARE study~\cite{FHSOH+24}, the swarm, and one model per step.
 Five short challenges follow, each tied to one model and scored against its precomputed answer.
 \begin{itemize}[nosep]
@@ -587,7 +590,7 @@ Agreement validates the models on flight-representative hardware, and a disagree
 \section{Running the Artifact}\label{sec:running}
 
 The demonstrator lives in the repository \url{https://github.com/juanfraire/mission-demonstrator}.
-Zenodo archives each release: \doi{10.5281/zenodo.25418623} resolves to the latest one, and \doi{10.5281/zenodo.25418624} to version 1.0.0.
+Zenodo archives each release: \doi{10.5281/zenodo.25418623} resolves to the latest one, and \doi{10.5281/zenodo.25419171} to version 1.1.0, the one this report describes.
 
 \paragraph{Quick start.}
 With Docker installed, three commands build and start the services:
