@@ -1,6 +1,8 @@
 // The state of the world at one instant, read from the baked CPD data. Both
 // renderers (scene.js in WebGL, map2d.js on a 2D canvas) draw this snapshot.
 
+import { satState, lookAngles } from './logic.js';
+
 export const COLORS = {
   gsl: '#5fe08a', isl: '#5ac8fa', sar: '#ffa94d', bundle: '#ffd84d', bad: '#ff6b6b',
   sat: '#ffffff', eclipse: '#7f93b5', station: '#e8eef8', aoi: '#ffa94d',
@@ -95,5 +97,22 @@ export function snapshot(data, t, view = {}) {
     const pa = sats[a].pos, pb = sats[b].pos;
     isl.push({ a, b, range: Math.hypot(pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]) });
   }
-  return { t, sats, gsl, sar, isl, sun: sunDirection(orbit, t), stationDown: [down(12), down(13)] };
+  // each station's antenna follows the highest satellite in view; between passes it
+  // waits for the next pass, whose rise point is given here
+  const track = scenario.stations.map((st, g) => {
+    let best = null;
+    for (const c of gsl) {
+      if (c.station !== g) continue;
+      const a = lookAngles(scenario, st, satState(orbit, scenario.sats[c.sat].id, t));
+      if (!best || a.el > best.el) best = { sat: c.sat, ...a };
+    }
+    return best;
+  });
+  const aos = scenario.stations.map((st, g) => {
+    if (down(12 + g)) return null;
+    const c = orbit.gsl.find((x) => x[1] === st.id && x[2] > t && !down(4 * (x[0] - 1)) && !down(4 * (x[0] - 1) + 2));
+    if (!c) return null;
+    return { sat: c[0] - 1, t: c[2], ...lookAngles(scenario, st, satState(orbit, c[0], c[2])) };
+  });
+  return { t, sats, gsl, sar, isl, track, aos, sun: sunDirection(orbit, t), stationDown: [down(12), down(13)] };
 }

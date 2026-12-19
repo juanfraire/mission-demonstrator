@@ -115,7 +115,7 @@ export function createTour(ctx, app) {
     const b = BEATS[i];
     t0 = performance.now(); k = 0;
     ctx.sound.play('beat');
-    app.setView({});
+    app.setView({ coverage: true, telemetry: true });
     b.enter();
     $('tour-kicker').textContent = b.kicker;
     $('tour-title').textContent = b.title;

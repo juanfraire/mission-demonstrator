@@ -9,6 +9,7 @@ import { h, icon } from './ui.js';
 import { aboutContent } from './about.js';
 import { createTour } from './tour.js';
 import { createSound } from './audio.js';
+import { createTelemetry } from './telemetry.js';
 import explore from './modes/explore.js';
 import contacts from './modes/contacts.js';
 import energy from './modes/energy.js';
@@ -98,6 +99,8 @@ async function boot() {
     if (params.get('r') !== '2d') { baseNote = 'WebGL is not available here: flat map instead of the globe.'; console.warn(err); }
     note(baseNote);
   }
+  const telemetry = createTelemetry($('telemetry'), data);
+  let covOn = null;
 
   // --------------------------------------------------------------- clock
   const parseT = (v) => {
@@ -473,6 +476,8 @@ async function boot() {
       linkSounds();
     }
     renderer.render(snap, view, now);
+    telemetry.update(snap, view, now, phone());
+    if (covOn !== Boolean(view.coverage)) { covOn = Boolean(view.coverage); document.body.classList.toggle('coverage-on', covOn); }
     if (sound.enabled) {
       sound.frame({
         sun: snap.sats.filter((x) => x.sunlit).length / snap.sats.length,
@@ -532,7 +537,7 @@ async function boot() {
   if (params.get('about') === '1') about.showModal();
 
   window.__demo = {
-    ctx, data, content, renderer, tour, intro, layout, sound,
+    ctx, data, content, renderer, tour, intro, layout, sound, telemetry,
     get mode() { return mode; }, get current() { return current; }, get snap() { return snap; },
     ready: true,
   };

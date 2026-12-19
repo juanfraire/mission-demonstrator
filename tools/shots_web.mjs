@@ -74,7 +74,7 @@ async function run(size) {
   const overlaps = () => page.evaluate(() => {
     // the HUD's glass panels must not overlap each other
     const r = (id) => { const e = document.getElementById(id); if (!e || e.hidden || getComputedStyle(e).opacity === '0') return null; return e.getBoundingClientRect(); };
-    const boxes = ['top', 'card', 'board', 'dock'].map((id) => [id, r(id)]).filter(([, b]) => b && b.width && b.height);
+    const boxes = ['top', 'card', 'board', 'dock', 'telemetry'].map((id) => [id, r(id)]).filter(([, b]) => b && b.width && b.height);
     const out = [];
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const [a, A] = boxes[i], [b, B] = boxes[j];
@@ -109,6 +109,10 @@ async function run(size) {
   const live = await page.evaluate(() => ({ gsl: window.__demo.snap.gsl.length, isl: window.__demo.snap.isl.length }));
   check(live.gsl >= 1 && live.isl === 3, `explore at 09:24: ${live.gsl} ground link(s) and ${live.isl} ISLs drawn`);
   check((await overlaps()).length === 0, `explore: no HUD panels overlap (${(await overlaps()).join(', ') || 'none'})`);
+  const tm = await page.evaluate(() => ({ cards: document.querySelectorAll('#telemetry .tm-card').length, dishes: window.__demo.renderer.dishes, track: window.__demo.snap.track }));
+  const tg = tm.track.findIndex(Boolean), dish = tm.dishes[tg];
+  check(tm.cards >= 1 && tg >= 0 && dish && dish.state === 'track' && Math.abs(dish.el - tm.track[tg].el) < 0.5 && Math.abs(((dish.az - tm.track[tg].az + 540) % 360) - 180) < 0.5,
+    `explore at 09:24: ${tm.cards} pass card(s); the antenna tracks at el ${dish ? dish.el.toFixed(1) : '?'}°, az ${dish ? dish.az.toFixed(1) : '?'}°`);
   await page.evaluate(() => { window.__demo.ctx.clock.play(true); });
   await sleep(4000);
   perf[size] = await page.evaluate(() => ({ ...window.__demo.renderer.frameStats(), tier: window.__demo.renderer.tier }));

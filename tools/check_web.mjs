@@ -155,8 +155,8 @@ check(gslPlan.every((c) => st2.gsl.some((g) => scenario.sats[c[2]] && g[0] === s
 
 // ----------------------------------------------------------- fault tree
 console.log('Reliability (COMPASS fault tree)');
-check(ft.components.length === 14 && ft.cut_sets.length === 37, `14 components, ${ft.cut_sets.length} minimal cut sets`);
-check(JSON.stringify(ft.cut_sets_by_size) === JSON.stringify({ 2: 1, 3: 17, 4: 18, 5: 1 }), 'cut sets by size: 1 of 2, 17 of 3, 18 of 4, 1 of 5');
+check(ft.components.length === 14 && ft.cut_sets.length === 38, `14 components, ${ft.cut_sets.length} minimal cut sets`);
+check(JSON.stringify(ft.cut_sets_by_size) === JSON.stringify({ 2: 1, 3: 17, 4: 18, 5: 2 }), 'cut sets by size: 1 of 2, 17 of 3, 18 of 4, 2 of 5');
 check(ft.cut_sets.every((m) => L.ftIsMinimal(ft, new Set(m))), 'every baked cut set is minimal in the page\'s tree');
 let failing = 0, mismatch = 0, top = 0;
 const bits = BigInt('0x' + ft.structure_hex);
@@ -188,6 +188,48 @@ check(JSON.stringify(helps) === JSON.stringify(at.steps_in_every_attack), `only 
 let best2 = 1;
 for (const a of at.leaves) for (const b of at.leaves) if (a < b) best2 = Math.min(best2, L.atBest(at, new Set([a, b])).p);
 check(near(best2, at.budgets['2'].best, 1e-18), `best use of two hardenings: ${at.budgets['2'].best} (${at.budgets['2'].optimal_sets} of ${at.budgets['2'].of} pairs)`);
+
+// --------------------------------------------- pass telemetry and the sky
+console.log('Pass telemetry and the sky (page)');
+{
+  const S = await import(join(web, 'js', 'sky.js'));
+  const mask = st5(scenario), day = scenario.duration_s;
+  for (const [f, o] of Object.entries(orbits)) {
+    let edge = 0, signs = true, n = 0, snrLo = 99, snrHi = -99, capped = true, vLo = 99, vHi = 0;
+    for (const c of o.gsl) {
+      if (c[2] <= 1 || c[3] >= day - 1) continue;          // passes cut by the day's ends
+      const st = scenario.stations.find((x) => x.id === c[1]);
+      const s0 = L.satState(o, c[0], c[2]), s1 = L.satState(o, c[0], c[3]);
+      const a0 = L.lookAngles(scenario, st, s0), a1 = L.lookAngles(scenario, st, s1);
+      const b0 = L.linkBudget(a0.range, a0.rate), b1 = L.linkBudget(a1.range, a1.rate);
+      edge = Math.max(edge, Math.abs(a0.el - mask), Math.abs(a1.el - mask));
+      signs = signs && a0.rate < 0 && a1.rate > 0 && b0.doppler_hz > 0 && b1.doppler_hz < 0;
+      for (let t = c[2]; t <= c[3]; t += 30) {
+        const sv = L.satState(o, c[0], t), a = L.lookAngles(scenario, st, sv), b = L.linkBudget(a.range, a.rate);
+        snrLo = Math.min(snrLo, b.snr_db); snrHi = Math.max(snrHi, b.snr_db); capped = capped && b.capped;
+        const v = Math.hypot(...sv.vel); vLo = Math.min(vLo, v); vHi = Math.max(vHi, v);
+      }
+      n++;
+    }
+    check(edge < 0.05, `${f}: the page's elevation at AOS and LOS is CPD's ${mask}° mask on all ${n} passes (worst ${edge.toFixed(3)}°)`);
+    check(signs, `${f}: range rate and Doppler change sign over every pass (approaching at AOS, receding at LOS)`);
+    check(vLo > 7.2 && vHi < 8.0, `${f}: Earth-fixed speed from the spline ${vLo.toFixed(2)} to ${vHi.toFixed(2)} km/s`);
+    check(snrLo > 0 && capped, `${f}: SNR ${snrLo.toFixed(1)} to ${snrHi.toFixed(1)} dB, the data rate stays at the ${L.GSL_LINK.rmax_bps / 1e6} Mbit/s cap`);
+  }
+  check(near(L.linkBudget(1000, 0).fspl_db, 170.77, 0.02), `free-space loss at 1000 km and 8.25 GHz: ${L.linkBudget(1000, 0).fspl_db.toFixed(2)} dB`);
+  // the Sun of sky.js against CPD's, which also checks the sidereal angle
+  const o = orbits.ST2;
+  let sunWorst = 0;
+  for (let i = 0; i < o.sun.length / 3; i++) {
+    const v = o.sun.slice(3 * i, 3 * i + 3), m = Math.hypot(...v), w = S.sunFixed(scenario.epoch_unix + i * o.sun_step_s);
+    sunWorst = Math.max(sunWorst, Math.acos(Math.min(1, (v[0] * w[0] + v[1] * w[1] + v[2] * w[2]) / m)) * 180 / Math.PI);
+  }
+  check(sunWorst < 0.25, `the Sun of sky.js stays within ${sunWorst.toFixed(3)}° of CPD's over the day`);
+  const m0 = S.moonFixed(scenario.epoch_unix), m1 = S.moonFixed(scenario.epoch_unix + day);
+  const ph0 = S.moonPhase(m0.dir, S.sunFixed(scenario.epoch_unix)), ph1 = S.moonPhase(m1.dir, S.sunFixed(scenario.epoch_unix + day));
+  check(m0.r > 55 && m0.r < 64.5 && ph0 > 0.7 && ph0 < 0.9 && ph1 < ph0,
+    `the Moon: ${m0.r.toFixed(1)} Earth radii away, ${(ph0 * 100).toFixed(0)} % lit and waning (last quarter on 4 January 2024)`);
+}
 
 // ---------------------------------------------------------- content pack
 console.log('Content pack (web/content, web/img)');

@@ -101,6 +101,41 @@ body.dimmed #dim { opacity: 1; }
 #legend { position: fixed; z-index: 4; left: calc(var(--m) + 4px); top: calc(var(--m) * 2 + var(--top) + 2px); display: flex; gap: 14px; font-size: 11.5px; color: var(--muted); pointer-events: none; text-shadow: 0 0 4px #000; }
 #legend .k::before { content: ""; display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: currentColor; box-shadow: 0 0 6px currentColor; }
 .k.gsl { color: var(--gsl); } .k.isl { color: var(--isl); } .k.sar { color: var(--sar); }
+#legend .k.cov { display: none; }
+#legend .k.cov::before { background: linear-gradient(90deg, #ff6b1a, #ffa838 50%, #ffe594); box-shadow: 0 0 6px #ffa838; color: #ffa838; }
+body.coverage-on #legend .k.cov { display: inline; }
+
+/* Pass telemetry (js/telemetry.js): cards under the legend, one per station in contact.
+   Grid: card 292 wide, padding 12; sky plot 92 square left of a 2 x 4 grid of values;
+   the Doppler strip below spans the card. */
+#telemetry { position: fixed; z-index: 5; left: var(--m); top: calc(var(--m) * 2 + var(--top) + 28px); width: 292px; display: grid; gap: 8px; pointer-events: none; transition: opacity .5s var(--ease); }
+.tm-card { padding: 10px 12px 9px; border-radius: 14px; border-color: rgba(95,224,138,.24); opacity: 0; transform: translateX(-14px); transition: opacity .35s var(--ease), transform .45s var(--ease); }
+.tm-card.in { opacity: 1; transform: none; }
+.tm-head { display: flex; align-items: center; gap: 6px; font: 600 13.5px var(--display); letter-spacing: .02em; }
+.tm-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gsl); box-shadow: 0 0 8px var(--gsl); animation: tmBlink 1.6s ease-in-out infinite; }
+.tm-arrow { color: var(--faint); font-weight: 400; }
+.tm-sat { color: var(--gsl); }
+.tm-los { margin-left: auto; font: 600 10.5px var(--display); color: var(--bundle); letter-spacing: .06em; text-transform: uppercase; }
+.tm-body { display: flex; gap: 12px; margin-top: 8px; align-items: center; }
+.tm-sky { flex: none; border-radius: 50%; background: radial-gradient(circle, rgba(95,224,138,.08), rgba(95,224,138,0) 70%); }
+.tm-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; }
+.tm-k { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.tm-k span { font-size: 9px; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); }
+.tm-k b { font: 600 13px var(--display); color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tm-k b.dop { color: var(--isl); }
+.tm-k b.ok { color: var(--gsl); }
+.tm-strip { display: flex; justify-content: space-between; gap: 8px; margin-top: 9px; font-size: 9px; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); }
+.tm-times { text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 10px; }
+.tm-dop { display: block; width: 100% !important; margin-top: 3px; }
+.tm-foot { margin-top: 5px; font-size: 9.5px; color: var(--faint); }
+@keyframes tmBlink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+body.intro-on #telemetry, body.board-on #telemetry { opacity: 0; }
+#telemetry.compact { width: auto; right: 6px; left: 6px; }
+#telemetry.compact .tm-card { padding: 7px 10px; }
+#telemetry.compact .tm-sky, #telemetry.compact .tm-strip, #telemetry.compact .tm-dop, #telemetry.compact .tm-foot,
+#telemetry.compact .tm-k:nth-child(2), #telemetry.compact .tm-k:nth-child(4), #telemetry.compact .tm-k:nth-child(6), #telemetry.compact .tm-k:nth-child(7) { display: none; }
+#telemetry.compact .tm-body { margin-top: 4px; }
+#telemetry.compact .tm-grid { grid-template-columns: repeat(4, 1fr); }
 #scene-note { position: fixed; z-index: 9; left: 50%; transform: translateX(-50%); top: calc(var(--m) * 2 + var(--top)); font-size: 12.5px; color: var(--muted); padding: 6px 12px; border-radius: 99px; }
 
 /* the card */
@@ -369,6 +404,8 @@ dialog .close { float: right; }
   #board .board-svg { max-height: none; }
   #board, #board.center { left: 6px; right: 6px; top: auto; bottom: calc(var(--sheet-h) + var(--dock-h) + 12px); max-height: 44vh; padding: 10px; border-radius: 14px; }
   body.no-card #board { right: 6px; }
+  #telemetry { top: calc(var(--top) + 64px); }
+  body.coverage-on #legend .k.cov { display: none; }   /* no room beside the three link keys */
   #badge { left: 6px; bottom: auto; top: calc(var(--top) + 30px); min-height: 26px; font-size: 11px; padding: 0 9px 0 7px; }
   body.board-on #legend { display: none; }
   body.board-on #badge { top: calc(var(--top) + 8px); padding: 0; width: 34px; min-height: 34px; justify-content: center; }
@@ -391,6 +428,8 @@ dialog .close { float: right; }
   dialog { padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .tm-dot { animation: none; }
+  .tm-card { transition: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 .reduced *, .reduced *::before, .reduced *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

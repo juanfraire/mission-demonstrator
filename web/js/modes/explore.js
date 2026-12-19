@@ -8,6 +8,8 @@ export default function mount(ctx) {
   const { scenario, extras } = data;
   ctx.card({ kicker: 'MISSION demonstrator', title: 'Run the SARE swarm for a day' });
   ctx.flyTo(-40, -58, 3.4, 1800);
+  // the fishing area's tiles count the day's radar looks; the stations show pass telemetry
+  Object.assign(ctx.view, { coverage: true, telemetry: true });
 
   const stats = h('div', { class: 'grid c2' });
   const drawStats = (f) => {
@@ -57,9 +59,12 @@ export default function mount(ctx) {
   return {
     onFrame(snap) {
       const st = scenario.stations;
+      const done = data.orbit.aoi.filter((c) => c[2] <= snap.t);
+      const tiles = new Set(done.map((c) => c[1])).size;
       const lines = [
         [snap.gsl.length ? `Ground link: ${snap.gsl.map((c) => `${snap.sats[c.sat].name} to ${st[c.station].name}`).join(', ')}` : 'No satellite over a station', snap.gsl.length ? 'ok' : 'muted'],
         [snap.sar.length ? `Radar sees ${new Set(snap.sar.map((c) => c.target)).size} of ${scenario.aoi.targets.length} area points` : 'Radar outside the fishing area', snap.sar.length ? 'warn' : 'muted'],
+        [`Coverage since midnight: ${tiles} of ${scenario.aoi.targets.length} tiles, ${done.length} looks`, tiles ? 'warn' : 'muted'],
         [`Satellite links: ${snap.isl.map((c) => `${Math.round(c.range)} km`).join(', ')}`, ''],
         [`In sunlight: ${snap.sats.filter((x) => x.sunlit).map((x) => x.name).join(', ') || 'none (eclipse)'}`, ''],
       ];

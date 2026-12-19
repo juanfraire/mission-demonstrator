@@ -41,7 +41,9 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
   <span>Precomputed with the MISSION model library</span>
 </button>
-<div id="legend" aria-hidden="true"><span class="k gsl">ground link</span><span class="k isl">satellite link</span><span class="k sar">radar</span></div>
+<div id="legend" aria-hidden="true"><span class="k gsl">ground link</span><span class="k isl">satellite link</span><span class="k sar">radar</span><span class="k cov">coverage: 1, 2, 3+ looks</span></div>
+<!-- pass telemetry (js/telemetry.js): a card per station while a satellite is in view -->
+<div id="telemetry"></div>
 <div id="scene-note" class="glass" hidden></div>
 
 <aside id="card" class="glass" aria-live="polite">

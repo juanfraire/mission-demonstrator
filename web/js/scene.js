@@ -1,7 +1,9 @@
 // The WebGL scene: a lit Earth with clouds, glint and night lights under a real
-// star field; the swarm as small spacecraft models on their orbits; the stations
-// with their visibility cones; the fishing area; and the links CPD computed, drawn
-// as beams with data pulses. Bloom where the device can afford it.
+// star field, with the Sun and the Moon where they are on the day; the swarm as small
+// spacecraft models on their orbits; the stations with their visibility cones and
+// antennas that track the satellites; the fishing area, whose tiles light up as the
+// radar covers them; and the links CPD computed, drawn as beams with data pulses.
+// Bloom and a lens flare where the device can afford them.
 // Earth-fixed frame: the globe stands still, the Sun and the sky go round.
 //
 // Scene grid: the unit is one Earth radius; x points to 0 E on the equator, y to the
@@ -14,10 +16,28 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import * as S from './shaders.js';
 import { STARS } from './stars.js';
 import { COLORS, ecef, circlePoints, satPosition, visibilityAngle } from './world.js';
+import { moonFixed, eclipticPoleFixed } from './sky.js';
 import { createLabels } from './labels.js';
+
+// The near side of the Moon: the main maria and some bright rayed craters, as
+// selenographic latitude, longitude (deg, east positive), radius (deg) and darkness
+// (below 0: brighter than the highlands).
+const MOON_FEATURES = [
+  [18, -57, 20, 0.85], [-2, -48, 13, 0.7],                    // Oceanus Procellarum
+  [33, -16, 13, 0.95], [28, 17, 8.5, 0.95], [8.5, 31, 10, 0.95], // Imbrium, Serenitatis, Tranquillitatis
+  [17, 59, 6.5, 1.0], [-8, 51, 8, 0.8], [-15, 35, 5, 0.85],   // Crisium, Fecunditatis, Nectaris
+  [-21, -17, 9, 0.7], [-24, -39, 4.5, 0.85], [13, 4, 3.5, 0.8], [-8, -25, 7, 0.55], // Nubium, Humorum, Vaporum, Insularum
+  [56, 0, 5, 0.75], [55, -25, 5, 0.7], [57, 25, 4, 0.7],      // Frigoris
+  [-43, -11, 2.2, -0.35], [-43, -11, 10, -0.07],              // Tycho and its rays
+  [10, -20, 1.6, -0.25], [8, -38, 1.0, -0.2], [24, -47, 0.9, -0.35], // Copernicus, Kepler, Aristarchus
+];
+const MOON_RADIUS = 1737.4 / 6371;   // in Earth radii
+const MOON_SCALE = 3;                // drawn three times its size
+const SUN_DISC = 0.55;               // radius of the Sun's disc as drawn (deg), about twice the real one
 
 // label offsets in px: LEO0 to the left of its model, LEO1 right and below, LEO2 right and above
 const LABEL_OFFSETS = [[-58, 4], [14, 10], [14, -26]];
@@ -94,6 +114,41 @@ export function createScene(host, labelHost, data, opts = {}) {
   const JD0 = scenario.epoch_unix / 86400 + 2440587.5;
   const gmst = (t) => ((280.46061837 + 360.98564736629 * (JD0 + t / 86400 - 2451545.0)) % 360) * D2R;
 
+  // ------------------------------------------------------ the Sun, the Moon
+  // The Sun: a disc at infinity in the direction CPD gives, hidden by the Earth through
+  // the depth test. The Moon: a sphere at its distance on the day (sky.js), lit by the
+  // Sun, so its phase is right; drawn three times its size.
+  const SUN_Q = 11;                                  // the quad's half-size, in disc radii
+  const sunMat = new THREE.ShaderMaterial({
+    vertexShader: S.sunVert, fragmentShader: S.sunFrag,
+    uniforms: { dir: { value: sunDir }, size: { value: Math.tan(SUN_DISC * D2R) * SUN_Q }, quad: { value: SUN_Q }, intensity: { value: 1 } },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  const sunDisc = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), sunMat);
+  sunDisc.frustumCulled = false; sunDisc.renderOrder = -8;
+  scene.add(sunDisc);
+  const moonDir = new THREE.Vector3(), moonPole = new THREE.Vector3();
+  const moonMat = new THREE.ShaderMaterial({
+    vertexShader: S.moonVert, fragmentShader: S.moonFrag, defines: { NMARE: MOON_FEATURES.length },
+    uniforms: {
+      sunDir: { value: sunDir }, toEarth: { value: new THREE.Vector3() }, north: { value: new THREE.Vector3() }, east: { value: new THREE.Vector3() },
+      maria: { value: MOON_FEATURES.map(([la, lo, r]) => new THREE.Vector4(Math.cos(la * D2R) * Math.cos(lo * D2R), Math.sin(la * D2R), Math.cos(la * D2R) * Math.sin(lo * D2R), r * D2R)) },
+      dark: { value: MOON_FEATURES.map((m) => m[3]) },
+    },
+  });
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), moonMat);
+  moon.scale.setScalar(MOON_RADIUS * MOON_SCALE);
+  scene.add(moon);
+  const placeMoon = (t) => {
+    const u = scenario.epoch_unix + t, m = moonFixed(u), p = eclipticPoleFixed(u);
+    moonDir.set(m.dir[0], m.dir[2], -m.dir[1]);
+    moon.position.copy(moonDir).multiplyScalar(m.r);
+    const U = moonMat.uniforms, e = U.toEarth.value.copy(moonDir).negate();
+    moonPole.set(p[0], p[2], -p[1]);
+    U.north.value.copy(moonPole).addScaledVector(e, -moonPole.dot(e)).normalize();
+    U.east.value.crossVectors(U.north.value, e).normalize();
+  };
+
   // ---------------------------------------------------------------- Earth
   const loader = new THREE.TextureLoader();
   const loadTex = (name, hd) => {
@@ -165,6 +220,18 @@ export function createScene(host, labelHost, data, opts = {}) {
 
   // -------------------------------------------------- the fishing area
   const poly = scenario.aoi.polygon;
+  // its coverage tiles: one per sample point, on the scenario's grid (shaders.js)
+  const NT = scenario.aoi.targets.length;
+  const areaMat = new THREE.ShaderMaterial({
+    vertexShader: S.areaVert, fragmentShader: S.areaFrag, defines: { NCELL: NT },
+    uniforms: {
+      color: { value: col(COLORS.aoi) }, time: uTime, opacity: { value: 1 }, coverage: { value: 0 },
+      cellHalf: { value: scenario.aoi.grid_deg / 2 },
+      cellA: { value: scenario.aoi.targets.map(([la, lo]) => new THREE.Vector4(la, lo, 0, 0)) },
+      cellOn: { value: new Array(NT).fill(0) },
+    },
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+  });
   {
     const pts = [];
     poly.forEach((p, i) => {
@@ -188,11 +255,7 @@ export function createScene(host, labelHost, data, opts = {}) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('ll', new THREE.Float32BufferAttribute(ll, 2));
-    const fill = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      vertexShader: S.areaVert, fragmentShader: S.areaFrag,
-      uniforms: { color: { value: col(COLORS.aoi) }, time: uTime, opacity: { value: 1 } },
-      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-    }));
+    const fill = new THREE.Mesh(g, areaMat);
     fill.renderOrder = 2;
     scene.add(fill);
   }
@@ -221,6 +284,24 @@ export function createScene(host, labelHost, data, opts = {}) {
 
   // ----------------------------------------------------------- stations
   const orbitR = R + scenario.altitude_km;
+  // the antenna's parts (buildDish below): a paraboloid of focal length f and rim radius
+  // rim (f/D 0.35), on a pedestal with a yoke, the feed on four struts
+  const DISH = { f: 0.42, rim: 0.6 };
+  DISH.depth = (DISH.rim * DISH.rim) / (4 * DISH.f);
+  const dishMats = {
+    dish: new THREE.MeshStandardMaterial({ color: 0xe8edf4, metalness: 0.3, roughness: 0.36, emissive: 0x0d1220, side: THREE.DoubleSide, transparent: true }),
+    mount: new THREE.MeshStandardMaterial({ color: 0x9aa5b6, metalness: 0.55, roughness: 0.42, emissive: 0x080b12, transparent: true }),
+  };
+  const dishParts = {
+    dish: new THREE.LatheGeometry(Array.from({ length: 14 }, (_, i) => { const r = (DISH.rim * i) / 13; return new THREE.Vector2(r, (r * r) / (4 * DISH.f)); }), 56),
+    rim: new THREE.TorusGeometry(DISH.rim, 0.02, 6, 56).rotateX(Math.PI / 2),
+    ped: new THREE.CylinderGeometry(0.1, 0.19, 0.55, 20).translate(0, 0.275, 0),
+    head: new THREE.BoxGeometry(0.36, 0.1, 0.28),
+    arm: new THREE.BoxGeometry(0.05, 0.34, 0.13),
+    feed: new THREE.CylinderGeometry(0.028, 0.05, 0.12, 12),
+    strut: new THREE.CylinderGeometry(0.009, 0.009, 1, 5).translate(0, 0.5, 0),
+    led: new THREE.SphereGeometry(0.03, 12, 8),
+  };
   const stations = scenario.stations.map((s) => {
     const p = V(ecef(s.lat, s.lon, R + s.alt_km));
     const rim = circlePoints(s.lat, s.lon, visibilityAngle(scenario, s), orbitR, 96).map((q) => V(q));
@@ -239,11 +320,46 @@ export function createScene(host, labelHost, data, opts = {}) {
     cone.renderOrder = 3;
     scene.add(cone);
     const ring = lineOf(rim, COLORS.gsl, 0.5);
-    const mark = glow(COLORS.station, 1, 0);
+    const mark = glow(COLORS.station, 0.7, 0);
     const halo = glow(COLORS.gsl, 0.0, 1);
     mark.material.depthTest = false; halo.material.depthTest = false;
-    return { ...s, p, cone, ring, mark, halo };
+    return { ...s, p, cone, ring, mark, halo, dish: buildDish(p) };
   });
+
+  // ------------------------------------------------------------ the antennas
+  // The 13 m dish of each station on an azimuth-elevation mount, drawn far larger than
+  // to scale. It follows the highest satellite in view (snap.track), turns to where the
+  // next pass will rise once it is less than 25 minutes away (snap.aos), and otherwise
+  // rests pointing at the zenith. A light on the feed: green tracking, amber waiting
+  // for a pass or searching, red when the station is down.
+  // Model frame: y up from the ground, x east, z south; the dish looks along its +y.
+  function buildDish(p) {
+    const add = (parent, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.renderOrder = 2; parent.add(m); return m; };
+    const base = new THREE.Group(), az = new THREE.Group(), el = new THREE.Group();
+    add(base, dishParts.ped, dishMats.mount);
+    az.position.y = 0.55; base.add(az);
+    add(az, dishParts.head, dishMats.mount, 0, 0.05, 0);
+    add(az, dishParts.arm, dishMats.mount, 0.2, 0.22, 0); add(az, dishParts.arm, dishMats.mount, -0.2, 0.22, 0);
+    el.position.y = 0.36; az.add(el);
+    add(el, dishParts.dish, dishMats.dish, 0, -0.06, 0);
+    add(el, dishParts.rim, dishMats.mount, 0, -0.06 + DISH.depth, 0);
+    const feedY = -0.06 + DISH.f;
+    const feed = add(el, dishParts.feed, dishMats.mount, 0, feedY, 0);
+    for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const a = new THREE.Vector3(x * DISH.rim * 0.96, -0.06 + DISH.depth, z * DISH.rim * 0.96), b = new THREE.Vector3(0, feedY, 0);
+      const s = add(el, dishParts.strut, dishMats.mount);
+      s.position.copy(a); s.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); s.scale.y = a.distanceTo(b);
+    }
+    const ledMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true });
+    const led = add(el, dishParts.led, ledMat, 0, feedY + 0.08, 0);
+    const ledGlow = glow(COLORS.gsl, 0.8, 0);
+    // the station's local frame: x east, y up, z south
+    const up = p.clone().normalize(), east = new THREE.Vector3(0, 1, 0).cross(up).normalize(), south = new THREE.Vector3().crossVectors(east, up);
+    base.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(east, up, south));
+    base.position.copy(p);
+    scene.add(base);
+    return { base, az, el, feed, led, ledMat, ledGlow, a: 0, e: Math.PI / 2, feedW: p.clone(), ledW: p.clone(), state: 'stow' };
+  }
 
   // ------------------------------------------------------ the spacecraft
   // Bus with gold foil, two solar wings, and the long SAR antenna under it.
@@ -450,15 +566,44 @@ export function createScene(host, labelHost, data, opts = {}) {
   const nodePos = (n) => (n < 3 ? sats[n].p : stations[n - 3].p);
 
   // ---------------------------------------------------------- bloom
-  let composer = null, bloomPass = null;
+  let composer = null, bloomPass = null, flarePass = null;
   const setupComposer = () => {
     if (composer) { composer.dispose(); composer = null; }
+    flarePass = null;
     if (!Q.bloom) return;
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
     bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.40, 0.42, 0.82);
     composer.addPass(bloomPass);
+    flarePass = new ShaderPass({
+      uniforms: { tDiffuse: { value: null }, sunUv: { value: new THREE.Vector2() }, aspect: { value: 1 }, amount: { value: 0 }, burst: { value: 0 } },
+      vertexShader: S.flareVert, fragmentShader: S.flareFrag,
+    });
+    flarePass.enabled = false;
+    composer.addPass(flarePass);
     composer.addPass(new OutputPass());
+  };
+  // The flare's strength: the Sun on screen and clear of the Earth (its angular distance
+  // from the Earth's centre against the Earth's angular radius, seen from the camera),
+  // with a burst in the moment it clears the limb.
+  const sunScreen = new THREE.Vector3(), camDir = new THREE.Vector3();
+  const updateFlare = () => {
+    if (!flarePass) return;
+    const C = camera.position, dist = C.length();
+    camera.getWorldDirection(camDir);
+    const ahead = sunDir.dot(camDir);
+    sunScreen.copy(C).addScaledVector(sunDir, 50).project(camera);
+    const sep = Math.acos(Math.max(-1, Math.min(1, -sunDir.dot(C) / dist))), limb = Math.asin(Math.min(1, 1.004 / dist));
+    const edge = Math.min(1 - Math.abs(sunScreen.x), 1 - Math.abs(sunScreen.y));
+    const onScreen = ahead > 0 ? Math.max(0, Math.min(1, (edge + 0.08) / 0.2)) : 0;
+    const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const amount = 0.85 * smooth(limb + 0.002, limb + 0.03, sep) * onScreen;
+    const burst = 1.1 * Math.exp(-(((sep - limb - 0.006) / 0.008) ** 2)) * onScreen;
+    const U = flarePass.uniforms;
+    U.sunUv.value.set((sunScreen.x + 1) / 2, (sunScreen.y + 1) / 2);
+    U.aspect.value = W / Math.max(H, 1);
+    U.amount.value = amount; U.burst.value = burst;
+    flarePass.enabled = amount + burst > 0.002;
   };
 
   // ------------------------------------------------------------- frames
@@ -510,10 +655,14 @@ export function createScene(host, labelHost, data, opts = {}) {
       return { n: a.length, mean: a.reduce((s, x) => s + x, 0) / Math.max(1, a.length), p95: a[Math.floor(a.length * 0.95)] || 0 };
     },
     retarget() { indexTargets(); },
+    // the antennas' state and pointing (deg), and the flare's strength: for the browser test
+    get dishes() { return stations.map((s) => ({ state: s.dish.state, az: (((s.dish.a / D2R) % 360) + 360) % 360, el: s.dish.e / D2R })); },
+    get flare() { return flarePass ? { on: flarePass.enabled, amount: flarePass.uniforms.amount.value, burst: flarePass.uniforms.burst.value } : null; },
     // the pulsing beams of the last frame, with the screen position (0..1) of their far end
     get flows() { return flows.map((f) => { const p = toScreen(f.end); return { key: f.key, kind: f.kind, speed: f.speed, len: f.len, x: p ? p[0] / W : 0.5 }; }); },
 
     render(snap, view = {}, now = performance.now()) {
+      const dtS = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0.016;
       if (lastFrame) {
         const dt = now - lastFrame;
         frameMs.push(dt); if (frameMs.length > 240) frameMs.shift();
@@ -531,6 +680,7 @@ export function createScene(host, labelHost, data, opts = {}) {
       sunDir.set(snap.sun[0], snap.sun[2], -snap.sun[1]);
       sun.position.copy(sunDir).multiplyScalar(10);
       stars.rotation.y = -gmst(snap.t);
+      placeMoon(snap.t);
       clouds.rotation.y = reduced ? 0 : (now / 1000) * 0.0012;
 
       // the haze round the Earth: its centre and radius on screen
@@ -601,7 +751,34 @@ export function createScene(host, labelHost, data, opts = {}) {
         s.ring.material.opacity = tracking || live ? 0.9 : 0.3;
         const sz = 0.008 * k;
         s.mark.visible = s.halo.visible = !hidden(s.p);
-        s.mark.position.copy(s.p); s.mark.quaternion.copy(camera.quaternion); s.mark.scale.setScalar(sz * 2.2);
+        s.mark.position.copy(s.p); s.mark.quaternion.copy(camera.quaternion); s.mark.scale.setScalar(sz * 0.8);   // small: the antenna marks the station
+        // the antenna: what it points at, then a smooth slew there (fast while tracking)
+        {
+          const d = s.dish, tr = snap.track ? snap.track[g] : null, next = snap.aos ? snap.aos[g] : null;
+          let target = null, state = 'stow';
+          if (down) state = 'down';
+          else if (view.hideContacts) { if (tracking) { if (tr) { target = tr; state = 'track'; } else state = 'search'; } }
+          else if (tr) { target = tr; state = 'track'; }
+          else if (next && next.t - snap.t < 1500) { target = next; state = 'ready'; }
+          let tA = d.a, tE = Math.PI / 2;
+          if (target) { tA = target.az * D2R; tE = Math.max(0, target.el) * D2R; }
+          else if (state === 'search') { tA = d.a + (reduced ? 0 : 0.8 * dtS); tE = 72 * D2R; }
+          const tau = reduced ? 0 : state === 'track' ? 0.16 : state === 'search' ? 0.05 : 0.9;
+          const f = tau ? 1 - Math.exp(-dtS / tau) : 1;
+          const dA = ((((tA - d.a) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+          d.a += dA * f; d.e += (tE - d.e) * f;
+          d.az.rotation.y = -d.a; d.el.rotation.x = -(Math.PI / 2 - d.e);
+          d.base.scale.setScalar(0.0092 * k);
+          d.base.updateMatrixWorld(true);
+          d.feed.getWorldPosition(d.feedW); d.led.getWorldPosition(d.ledW);
+          d.state = state;
+          const blink = reduced || state === 'stow' ? 1 : state === 'track' ? 0.85 + 0.15 * Math.sin(now / 240) : (Math.sin(now / (state === 'search' ? 90 : 380)) > 0 ? 1 : 0.25);
+          const lc = state === 'track' ? COLORS.gsl : state === 'down' ? COLORS.bad : state === 'stow' ? '#5d6f8f' : COLORS.bundle;
+          d.ledMat.color.set(lc).multiplyScalar(state === 'stow' ? 1 : 1.8);
+          d.ledGlow.visible = state !== 'stow' && !hidden(d.ledW);
+          d.ledGlow.position.copy(d.ledW); d.ledGlow.quaternion.copy(camera.quaternion); d.ledGlow.scale.setScalar(0.007 * k);
+          d.ledGlow.material.uniforms.color.value.set(lc); d.ledGlow.material.uniforms.opacity.value = 0.85 * blink;
+        }
         s.mark.material.uniforms.color.value.set(down ? COLORS.bad : COLORS.station);
         s.halo.position.copy(s.p); s.halo.quaternion.copy(camera.quaternion);
         s.halo.scale.setScalar(sz * (4 + (reduced ? 0 : 0.5 * Math.sin(now / 300))));
@@ -621,14 +798,19 @@ export function createScene(host, labelHost, data, opts = {}) {
         if (labels.aoi.style.opacity !== op) labels.aoi.style.opacity = op;
       }
 
-      // the fishing area's points: seen now, seen earlier today, never
+      // the fishing area's points: seen now, seen earlier today, never; with coverage on,
+      // the tiles carry the count of the day's looks and the points step back
       const seen = new Set(snap.sar.map((c) => c.target));
+      const cov = Boolean(view.coverage);
+      areaMat.uniforms.coverage.value = cov ? 1 : 0;
+      const cellA = areaMat.uniforms.cellA.value, cellOn = areaMat.uniforms.cellOn.value;
       for (let i = 0; i < targets.length; i++) {
-        let age = Infinity;
-        for (const w of targetWins[i]) { if (w[0] > snap.t) break; age = Math.max(0, snap.t - w[1]); }
-        const f = seen.has(i) ? 1 : Number.isFinite(age) ? 0.25 + 0.55 * Math.exp(-age / 9000) : 0.18;
+        let age = Infinity, n = 0;
+        for (const w of targetWins[i]) { if (w[0] > snap.t) break; n++; age = Math.max(0, snap.t - w[1]); }
+        const f = seen.has(i) ? 1 : cov ? 0.14 : Number.isFinite(age) ? 0.25 + 0.55 * Math.exp(-age / 9000) : 0.18;
         const c = seen.has(i) ? [1.2, 1.0, 0.6] : [1.0 * f, 0.55 * f, 0.2 * f];
         targetColors.set(c, 3 * i);
+        cellA[i].z = n; cellA[i].w = Number.isFinite(age) ? Math.exp(-age / 5400) : 0; cellOn[i] = seen.has(i) ? 1 : 0;
       }
       targetGeo.attributes.color.needsUpdate = true;
       targetPts.material.size = 0.0075 * k;
@@ -639,11 +821,13 @@ export function createScene(host, labelHost, data, opts = {}) {
       const w = 0.0017 * k;
       const en = view.energy;
       const shown = (c) => !view.hideContacts || (view.tracking && view.tracking[c.station]);
+      // a ground link ends at the feed of the antenna that tracks it, else at the station
+      const gEnd = (c) => { const d = stations[c.station].dish, tr = snap.track && snap.track[c.station]; return d.state === 'track' && tr && tr.sat === c.sat ? d.feedW : stations[c.station].p; };
       for (const c of snap.gsl) {
         if (!shown(c)) continue;
-        if (en && c.sat === en.sat && en.task.gsl !== c.station) { beam(sats[c.sat].p, stations[c.station].p, COLORS.gsl, w * 0.6, { opacity: 0.25, speed: 0 }); continue; }
+        if (en && c.sat === en.sat && en.task.gsl !== c.station) { beam(sats[c.sat].p, gEnd(c), COLORS.gsl, w * 0.6, { opacity: 0.25, speed: 0 }); continue; }
         const tracked = view.tracking && view.tracking[c.station];
-        beam(sats[c.sat].p, stations[c.station].p, tracked ? COLORS.bundle : COLORS.gsl, w * (tracked ? 1.3 : 1), { speed: 1.6, key: `g${c.sat}-${c.station}`, kind: 'gsl' });
+        beam(sats[c.sat].p, gEnd(c), tracked ? COLORS.bundle : COLORS.gsl, w * (tracked ? 1.3 : 1), { speed: 1.6, key: `g${c.sat}-${c.station}`, kind: 'gsl' });
       }
       for (const c of snap.isl) {
         const idle = en && (c.a === en.sat || c.b === en.sat) && !en.task.isl;
@@ -714,6 +898,7 @@ export function createScene(host, labelHost, data, opts = {}) {
 
       labels.tags(view.tags, locate);
 
+      updateFlare();
       if (composer) composer.render(); else renderer.render(scene, camera);
     },
   };

@@ -1,6 +1,7 @@
 // The ABOUT panel: what is computed, what is chosen, what is invented for the game.
 
 import { h } from './ui.js';
+import { GSL_LINK } from './logic.js';
 
 const list = (items) => h('ul', {}, items.map((x) => h('li', { html: x })));
 
@@ -9,14 +10,15 @@ export function aboutContent(data, content = { links: {} }) {
   const u = ft.unavailability_class, low = schedule.cases.low, st = scenario.stats.ST2;
   const img = (src, alt, cls) => { const i = h('img', { src, alt, class: cls }); i.onerror = () => i.remove(); return i; };
   const library = Object.entries(content.links || {}).filter(([k]) => k !== 'extras' && k !== 'scenario');
+  const L = GSL_LINK;
   return h('div', {},
     h('div', { class: 'about-brand' }, img('img/mission-logo-white.svg', 'MISSION')),
     h('h1', {}, 'About this demonstrator'),
     h('p', {}, 'MISSION Control is the public face of Deliverable D4.6 (Artifact: Demonstrator) of the MISSION project. It runs the models of the MISSION model library (Deliverable D4.5) on one mission: the SARE maritime-surveillance swarm, three radar satellites that watch Argentina\'s fishing area and downlink at Córdoba (CETT) and Tolhuin. You play its operator. Each challenge puts one question to you and then to a model, and scores your answer against the model\'s.'),
-    h('p', {}, 'Nothing is computed in your browser beyond bookkeeping: the page reads results that the models produced beforehand. A container with the tools themselves ships with the deliverable for those who want to recompute.'),
+    h('p', {}, 'The models ran beforehand: the page reads the results they produced. Your browser adds the bookkeeping, the battery curve of your own plan and the pass telemetry, worked out from the satellite positions. A container with the tools themselves ships with the deliverable for those who want to recompute.'),
 
     h('h2', { id: 'provenance' }, 'Precomputed with the MISSION model library'),
-    h('p', {}, 'Every result on this page was computed beforehand by the models below and stored as small data files. Your browser only reads them and keeps the score. The lists that follow say what is computed, what is chosen for the demonstration, and what belongs to the game.'),
+    h('p', {}, 'Every model result on this page was computed beforehand by the models below and stored as small data files. The lists that follow say what is computed, what is chosen for the demonstration, and what belongs to the game.'),
     library.length ? h('ul', {}, library.map(([, e]) => h('li', {}, h('b', {}, e.model), e.d45 ? ` (D4.5 ${e.d45})` : '', e.partners ? `, ${e.partners}` : ''))) : null,
     h('p', { class: 'small', html: 'The whole library: <a href="https://mission-project.eu/deliverables/d45-artifact-mots-library.pdf" target="_blank" rel="noopener">Deliverable D4.5, Artifact: MOTS Library</a>.' }),
 
@@ -29,6 +31,9 @@ export function aboutContent(data, content = { links: {} }) {
       `<b>Contact success probabilities</b>: derived from the component unavailabilities (inter-satellite ${ft.contact_probabilities.ISL}, ground ${ft.contact_probabilities.GSL}) and rounded to two decimals for the routing model (${routing.prob.ISL.toFixed(2)} and ${routing.prob.GSL.toFixed(2)}).`,
       `<b>Attack probabilities</b>: the CubeSat attack tree (D4.5 #10) evaluated with the attack-tree library of D4.5 #11.`,
       '<b>LoRa throughput and the probabilistic counter</b> in Explore: the analytical model of D4.5 #8 on CPD coverage, and Storm on the model of D4.5 #1.',
+      '<b>Coverage</b> in Explore: each tile of the fishing area counts the radar looks that CPD gives its sample point since midnight.',
+      `<b>Pass telemetry</b> (the station cards): elevation, azimuth, range and range rate, worked out in your browser from CPD\'s positions on a spherical Earth; they meet the 5° mask at the start and end of every CPD pass. Doppler, path loss, signal-to-noise ratio and data rate follow the X-band ground-link budget of the SARE paper: ${L.f_hz / 1e9} GHz, ${L.pt_dbm} dBm into a ${L.gt_dbi} dBi antenna, a 13 m dish of ${L.gr_dbi} dBi, ${L.b_hz / 1e6} MHz, ${L.nf_db} dB noise figure, Shannon capacity capped at ${L.rmax_bps / 1e6} Mbit/s.`,
+      '<b>The Sun and the Moon</b> stand where they were at the hour shown, from the low-precision formulas of the Astronomical Almanac: within 0.2° of CPD\'s Sun and 0.05° of a full lunar ephemeris. The Moon is drawn three times its size and the Sun about twice.',
     ]),
 
     h('h2', {}, 'Chosen'),
@@ -51,7 +56,7 @@ export function aboutContent(data, content = { links: {} }) {
       'The antenna switches of challenge 1. A real station follows the contact plan on its own.',
       'The dice of challenge 3. They draw each contact with its probability; your score depends on the route you chose and never on the draw.',
       'The budget of two hardening actions in challenge 5, and the three goals of challenge 4.',
-      'The tour, the camera moves, the moving pulses on the links, the radar sweep over the fishing area and the slow drift of the clouds are decoration. Satellites, stations and links are drawn far larger than to scale, and the spacecraft models are generic.',
+      'The tour, the camera moves, the moving pulses on the links, the radar sweep over the fishing area, the glow of the coverage tiles, the lens flare and the slow drift of the clouds are decoration. So are the antennas between passes: they wait facing the next one and stow at the zenith. During a pass they point along the computed elevation and azimuth. Satellites, stations, antennas and links are drawn far larger than to scale, and the spacecraft and antenna models are generic.',
       'The sound is made for the experience and carries no data: the ambient pad, the chimes as a link opens or closes, the faint blips while data flows and the cues of the challenges. It stays off until you switch it on (the speaker in the top bar, or the M key).',
     ]),
 

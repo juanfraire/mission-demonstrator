@@ -237,3 +237,55 @@ export function hhmm(t, withSeconds = false) {
 }
 
 export const WH = 3.6e6; // mJ in a watt-hour
+
+// ------------------------------------------------------------- pass geometry
+// The X-band ground link of the SARE paper (Fraire et al., Computer Networks 255, 2024,
+// Table 5 and Eqs. 2 to 4): carrier, transmitter power and gain, the 13 m dish's gain,
+// bandwidth, noise figure and the cap of the NanoCom Link X radio.
+export const GSL_LINK = { f_hz: 8.25e9, pt_dbm: 33, gt_dbi: 13, gr_dbi: 58.7, b_hz: 500e6, nf_db: 2, rmax_bps: 225e6 };
+const C_KMS = 299792.458;
+
+// Position (km) and velocity (km/s), Earth-fixed, of satellite `sat` (scenario id) at
+// time t: a Catmull-Rom spline through CPD's one-minute samples, so the velocity is smooth.
+export function satState(orbit, sat, t) {
+  const p = orbit.pos[sat], u = orbit.pos_unit_km, h = orbit.step_s, n = orbit.n;
+  const x = Math.max(0, Math.min(t, (n - 1) * h)) / h;
+  const i = Math.min(Math.floor(x), n - 2), f = x - i;
+  const at = (j, k) => p[3 * Math.max(0, Math.min(n - 1, j)) + k] * u;
+  const pos = [], vel = [];
+  for (let k = 0; k < 3; k++) {
+    const p0 = at(i - 1, k), p1 = at(i, k), p2 = at(i + 1, k), p3 = at(i + 2, k);
+    const a = -0.5 * p0 + 1.5 * p1 - 1.5 * p2 + 0.5 * p3, b = p0 - 2.5 * p1 + 2 * p2 - 0.5 * p3, c = 0.5 * (p2 - p0);
+    pos.push(((a * f + b) * f + c) * f + p1);
+    vel.push(((3 * a * f + 2 * b) * f + c) / h);
+  }
+  return { pos, vel };
+}
+
+// Elevation and azimuth (deg) of a satellite seen from a station, slant range (km) and
+// range rate (km/s, positive while the satellite moves away); spherical Earth, as in CPD.
+export function lookAngles(scenario, station, state) {
+  const D = Math.PI / 180, la = station.lat * D, lo = station.lon * D, r = scenario.earth_radius_km + station.alt_km;
+  const up = [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)];
+  const east = [-Math.sin(lo), Math.cos(lo), 0];
+  const north = [-Math.sin(la) * Math.cos(lo), -Math.sin(la) * Math.sin(lo), Math.cos(la)];
+  const d = state.pos.map((c, k) => c - up[k] * r);
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const range = Math.hypot(d[0], d[1], d[2]);
+  const e = dot(d, east), n = dot(d, north), u = dot(d, up);
+  return {
+    el: Math.atan2(u, Math.hypot(e, n)) / D,
+    az: ((Math.atan2(e, n) / D) + 360) % 360,
+    range,
+    rate: state.vel ? dot(d, state.vel) / range : 0,
+  };
+}
+
+// Doppler shift, free-space path loss, SNR and data rate of the ground link at a given
+// slant range and range rate, with the link budget of the SARE paper.
+export function linkBudget(rangeKm, rateKms, L = GSL_LINK) {
+  const fspl = 20 * Math.log10((4 * Math.PI * rangeKm * L.f_hz) / C_KMS);
+  const snr = L.pt_dbm + L.gt_dbi + L.gr_dbi - fspl - (-174 + 10 * Math.log10(L.b_hz) + L.nf_db);
+  const shannon = L.b_hz * Math.log2(1 + 10 ** (snr / 10));
+  return { doppler_hz: (-L.f_hz * rateKms) / C_KMS, fspl_db: fspl, snr_db: snr, rate_bps: Math.min(shannon, L.rmax_bps), capped: shannon >= L.rmax_bps };
+}
