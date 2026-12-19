@@ -4,6 +4,7 @@ title: "MISSION D4.6 Demonstrator: the SARE maritime-surveillance swarm across t
 type: software
 version: 1.0.0
 date-released: 2026-12-19
+doi: 10.5281/zenodo.25418623
 license: MIT
 repository-code: "https://github.com/juanfraire/mission-demonstrator"
 url: "https://mission-project.eu/demonstrator/"

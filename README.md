@@ -1,5 +1,7 @@
 # MISSION D4.6 demonstrator
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25418623.svg)](https://doi.org/10.5281/zenodo.25418623)
+
 Artifact of Deliverable D4.6 "Artifact: Demonstrator" of the EU H2020 MSCA-RISE project
 [MISSION](https://mission-project.eu/) (grant agreement 101008233).
 
@@ -77,5 +79,7 @@ MIT for the code in this repository (see `LICENSE`). The model files under
 
 ## Citation
 
-Releases are archived on Zenodo; `CITATION.cff` gives the reference, and GitHub's
-"Cite this repository" button formats it.
+Releases are archived on Zenodo: [10.5281/zenodo.25418623](https://doi.org/10.5281/zenodo.25418623)
+resolves to the latest one, and [10.5281/zenodo.25418624](https://doi.org/10.5281/zenodo.25418624)
+to version 1.0.0. `CITATION.cff` gives the reference, and GitHub's "Cite this
+repository" button formats it.
