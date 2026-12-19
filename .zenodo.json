@@ -1,7 +1,7 @@
 {
   "title": "MISSION D4.6 Demonstrator: the SARE maritime-surveillance swarm across the MOTS model library",
   "upload_type": "software",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "<p>Artifact of Deliverable D4.6 \"Artifact: Demonstrator\" of the EU Horizon 2020 MSCA-RISE project MISSION (Models in Space Systems: Integration, Operation, and Networking, grant agreement 101008233).</p><p>The demonstrator runs the models of the MISSION MOTS library (Deliverable D4.5) on one shared mission, the SARE maritime-surveillance swarm: three X-band SAR satellites on a 550 km sun-synchronous orbit, the CETT (Córdoba) and Tolhuin ground stations, and Argentina's fishing area as the area of interest. Contact Plan Designer computes the contacts, access windows and sunlight that the other models consume: the D1.3 resource-aware scheduler, the RWTH fault trees (SAFEST and COMPASS), routing under uncertainty with the Modest toolset, the PRISM probabilistic counter, the multi-gateway LoRaWAN model, the BPv7 grammar used to fuzz µD3TN, and the CubeSat attack tree with the MITRE ATT&amp;CK attack-tree library.</p><p>The archive holds the Docker Compose setup (Contact Plan Designer and JupyterLab), the SARE scenarios, the adapters, one notebook per model, the online demonstrator (also served at https://mission-project.eu/demonstrator/) and the LaTeX source of the D4.6 report. The code is MIT-licensed; the model files under models/d45/ keep the licences of their authors. The Modest toolset may not be redistributed and is downloaded when the image is built.</p>",
   "creators": [
     {

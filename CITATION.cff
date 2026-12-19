@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this artifact, please cite it as below."
 title: "MISSION D4.6 Demonstrator: the SARE maritime-surveillance swarm across the MOTS model library"
 type: software
-version: 1.0.0
+version: 1.1.0
 date-released: 2026-12-19
 doi: 10.5281/zenodo.25418623
 license: MIT
