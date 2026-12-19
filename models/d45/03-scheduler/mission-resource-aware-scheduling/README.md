@@ -215,4 +215,4 @@ There is currently no dedicated unit-test suite. The main regression check is to
 
 ## License
 
-License information should be added before public release.
+MIT (see `LICENSE`).

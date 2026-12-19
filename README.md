@@ -74,3 +74,8 @@ Routing needs Modest: set `MODEST` to the `modest` executable.
 
 MIT for the code in this repository (see `LICENSE`). The model files under
 `models/d45/` keep their authors' licences (`models/d45/README.md`).
+
+## Citation
+
+Releases are archived on Zenodo; `CITATION.cff` gives the reference, and GitHub's
+"Cite this repository" button formats it.

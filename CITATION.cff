@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this artifact, please cite it as below."
+title: "MISSION D4.6 Demonstrator: the SARE maritime-surveillance swarm across the MOTS model library"
+type: software
+version: 1.0.0
+date-released: 2026-12-19
+license: MIT
+repository-code: "https://github.com/juanfraire/mission-demonstrator"
+url: "https://mission-project.eu/demonstrator/"
+authors:
+  - family-names: Fraire
+    given-names: Juan A.
+    affiliation: Universidad Nacional de Córdoba
+    orcid: "https://orcid.org/0000-0001-9816-6989"
+  - family-names: D'Argenio
+    given-names: Pedro R.
+    affiliation: Universidad Nacional de Córdoba
+    orcid: "https://orcid.org/0000-0002-8528-9215"
+keywords:
+  - satellite networks
+  - delay-tolerant networking
+  - contact plan
+  - formal methods
+  - fault trees
+  - attack trees
+references:
+  - type: article
+    title: "Quantitative analysis of segmented satellite network architectures: A maritime surveillance case study"
+    authors:
+      - family-names: Fraire
+        given-names: Juan A.
+    journal: Computer Networks
+    volume: 255
+    year: 2024
+    doi: 10.1016/j.comnet.2024.110874
