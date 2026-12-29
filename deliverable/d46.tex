@@ -3,20 +3,25 @@
 % Configure metadata here
 \newcommand{\dnumber}{4.6} % as per the GA
 \newcommand{\dtitle}{Artifact: Demonstrator} % as per the GA
-\newcommand{\dversion}{0.4} % reset to 1.0 on first upload to EU
-\newcommand{\dstatus}{draft} % "draft" or "final"
+\newcommand{\dversion}{1.0} % reset to 1.0 on first upload to EU
+\newcommand{\dstatus}{final} % "draft" or "final"
 \newcommand{\dauthor}{Pedro R. D'Argenio (UNC), Juan A. Fraire (UNC)} % lead authors
 %\newcommand{\dcontibutors}{} % no contributors beyond the lead authors
-\newcommand{\dreviewers}{Holger Hermanns (USAAR), Juan José Grosso (OSM)}
+\newcommand{\dreviewers}{Arnd Hartmanns (UT), Holger Hermanns (USAAR)}
 \newcommand{\ddissem}{Public} % dissemination level
-\newcommand{\dworkpackage}{WP4 (Integration and Validation), lead beneficiary UT} % as per the GA
+\newcommand{\dworkpackage}{WP4 (Integration and Validation)} % as per the GA
 \newcommand{\dduemonth}{M63} % due date month as per the GA (M1 = October 2021)
 \newcommand{\dduedate}{2026-12-31} % actual date corresponding to due date month as per the GA
 %\newcommand{\dduedatenew}{202X-XX-XX} % actual due date as per later agreements
-\newcommand{\dsubmissiondate}{2026-XX-XX} % actual submission date
+\newcommand{\dsubmissiondate}{2026-12-30} % actual submission date
 
-% Shared preamble of the MISSION deliverables (local copy, so this folder builds on its own)
-\input{preamble.tex}
+\IfFileExists{../preamble.tex}{\input{../preamble.tex}}{\input{./preamble.tex}}
+
+\hypersetup{
+    pdftitle={MISSION Deliverable D4.6: Artifact: Demonstrator},
+    pdfauthor={Pedro R. D'Argenio, Juan A. Fraire}
+}
+
 \graphicspath{{./}{figures/}}
 
 % Bibliography: BibTeX with splncs04h, as in the other recent deliverables (D5.3);
@@ -28,13 +33,11 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{enumitem}
+\usepackage{caption}
 \usepackage{attachfile2} % for embedding model files later, as in D4.5
 \attachfilesetup{color=[HTML]{FF5435}}
 % fontawesome6 is optional: the local TeX Live may lack it
 \IfFileExists{fontawesome6.sty}{\usepackage[fixed]{fontawesome6}}{\providecommand{\faPaperclip}{}}
-
-% Placeholders for content still to come (remove all before submission)
-\newcommand{\placeholder}[1]{{\color{orange!85!black}\textbf{[TODO:} #1\textbf{]}}}
 
 % Tools, languages and formats
 \usepackage{xspace}
@@ -52,42 +55,26 @@
 \dmaketitlepagestart
 
 % Version history (only for versions uploaded to the EU)
-\dversion & 2026-12-18 & Draft for review
+\dversion & \dsubmissiondate & First official release
 \dmaketitlepageend
 
 \tableofcontents
+\clearpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Introduction}\label{sec:intro}
 
-Deliverable D4.6 is the closing artifact of work package WP4 (Integration and Validation).
-WP4 links the more specific work packages WP1 (Energy and Resources), WP2 (Reliability and Resilience) and WP3 (Links and Networks), and D4.6 brings their results together in a single demonstrator.
-The grant agreement describes the objective behind it as follows.
-
-\begin{quote}
-\textbf{O4.6 Integration demonstrator.}
-An integrated demonstrator of the MISSION technology developments: a complete mission-level model for a networked space mission, composed of MOTS for COTS components, optimally scheduled for energy efficiency and highest reliability.
-Study the in-orbit hardware and flight software in conjunction with ground control.
-Validate this model in a modular, high-fidelity test-bed provided by INVAP with hardware-in-the-loop for testing and validating guidance, navigation, and control (GNC) hardware and software components under realistic scenarios.
-\end{quote}
-
-The contributing task is T4.8 (Demonstrator, 8 person-months).
-Supported by training from the academic partners UT and IISG, INVAP coordinates the development of the demonstrator, starting from the selection of an appropriate case study from one or more industrial partners, and provides its high-fidelity test-bed to validate it.
-The deliverable description asks for first results at the Dissemination Event and for the final validation and report by the end of the project.
-The building blocks of the demonstrator were presented at the project's dissemination events of 2026 (D5.3).
-The MISSION workshop at ETAPS 2026 (Torino, 11 April) heard the fault-tree analysis of the constellation~\cite{MN26} and the work on routing in delay-tolerant networks, and the MISSION session at STINT 2026 (Leuven, 15 September), the Academic Dissemination Event, covered routing and contact planning.
-The integrated demonstrator, with its case study and architecture, was presented to the consortium at the 18th General Assembly.
+MISSION developed models and techniques for different aspects of space missions: energy and resources (WP1), reliability and resilience (WP2), and links and networks (WP3).
+This deliverable presents a demonstrator that brings them together in a mission-level model of one networked space mission, composed of models from the MOTS library (D4.5~\cite{D45}).
 
 \paragraph{Approach.}
-The approach was agreed at the 18th General Assembly (20 November 2026).
-The demonstrator reuses the artifacts the consortium has already delivered, mainly the eleven models of the MOTS library (D4.5~\cite{D45}).
-This document cites each component by its D4.5 entry, links to or embeds its files, and shows how it runs on one shared mission scenario.
-It closes with a description of the INVAP test-bed and of how the demonstrator's outputs could enter it.
-As agreed at the General Assembly, the consortium describes the test-bed without running tests on it.
+The demonstrator reuses the artifacts the consortium has already delivered, mainly the eleven models of the MOTS library.
+This document cites each component by its D4.5 entry and shows how it runs on one shared mission scenario.
+It closes with a description of how INVAP's test-bed can validate the demonstrator's results.
 
 On top of the document, the demonstrator ships in two forms.
-An online demonstrator (\cref{sec:web}) lets anyone explore the mission and its models in a web browser, from precomputed results.
+An online demonstrator (\Cref{sec:web}) lets anyone explore the mission and its models in a web browser, from precomputed results.
 It is served at \url{https://mission-project.eu/demonstrator/}.
 A container that starts with one command lets anyone reproduce and recompute them.
 The container runs the Contact Plan Designer (\cpd, D4.5 \#6) with the case-study scenario loaded, next to a JupyterLab with one notebook per model.
@@ -96,9 +83,9 @@ Each notebook takes its inputs from the same scenario where the model can use th
 \paragraph{Reading guide.}
 \Cref{sec:casestudy} presents the case study, the SARE maritime-surveillance swarm.
 \Cref{sec:architecture} describes the architecture, with \cpd as the integration hub.
-\Cref{sec:components} goes through the D4.5 models one by one, and \cref{sec:integration} details the points where their inputs and outputs connect.
-\Cref{sec:web} presents the online demonstrator and \cref{sec:invap} describes the INVAP test-bed.
-\Cref{sec:running} explains how to run the artifact, and \cref{sec:conclusions} concludes.
+\Cref{sec:components} goes through the D4.5 models one by one, and \Cref{sec:integration} details the points where their inputs and outputs connect.
+\Cref{sec:web} presents the online demonstrator and \Cref{sec:invap} describes the path to validation on INVAP's test-bed.
+\Cref{sec:running} explains how to run the artifact, and \Cref{sec:conclusions} concludes.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -113,12 +100,12 @@ The three satellites fly in formation: a leader (master) dictates the formation 
 \paragraph{Reasons for the choice.}
 Four properties make SARE a natural case study for D4.6.
 \begin{itemize}[nosep]
-\item It is a networked space mission defined together with the industrial partner INVAP and with CONAE, as T4.8 requires.
+\item It is a networked space mission defined together with the industrial partner INVAP and with CONAE.
 \item The fault tree and error model of RWTH (D4.5 \#4 and \#5~\cite{D45,MN26,Met25,D23}) model this same system and cite~\cite{FHSOH+24} as its source, so WP2 already has models of it.
 \item Its contacts between satellites and ground stations drive the WP3 routing models, and its access and sunlight windows drive the WP1 scheduler.
 \item Its parameters are public and complete (orbits, ground stations and area of interest), so \cpd can rebuild it from the paper alone.
 \end{itemize}
-The GomX-4A scenario of the resource-aware scheduler (D1.3~\cite{D13}) stays the scheduler's reference case.
+The resource-aware scheduler's GomX-4A scenario (D1.3~\cite{D13}) stays the scheduler's reference case.
 
 \paragraph{Space segment.}
 The satellites fly circular Sun-synchronous orbits (SSO) at 550\,km altitude (semi-major axis 6921\,km) with inclination 97.0356° and argument of perigee 0°.
@@ -126,7 +113,7 @@ The paper defines three formation families by separating the satellites in mean 
 \Cref{tab:formations} lists them.
 The paper analyses the stair configurations ST2 and ST8 and the cross-track configuration CT8 in detail, and the demonstrator provides these three.
 
-\begin{table}[ht]
+\begin{table}[t]
 \centering
 \caption{Formation configurations of the SARE swarm~\cite[Table~3]{FHSOH+24}.
 All satellites share altitude 550\,km, inclination 97.0356°, eccentricity 0 and argument of perigee 0°.}\label{tab:formations}
@@ -145,7 +132,7 @@ Stair (ST) & ST2, ST4, ST6, ST8 & 2°, 4°, 6°, 8° & 2°, 4°, 6°, 8°\\
 Two Argentinian stations serve the swarm: the Córdoba ground station at the Teófilo Tabanera Space Center (CETT) and the Tierra del Fuego station near Tolhuin (\cref{tab:stations}).
 Both use a minimum elevation of 5°.
 
-\begin{table}[ht]
+\begin{table}[t]
 \centering
 \caption{Ground stations~\cite[Table~2]{FHSOH+24}.}\label{tab:stations}
 \begin{tabular}{lrrrr}
@@ -161,7 +148,7 @@ Tolhuin (Tierra del Fuego) & $-54.510448$° & $-67.115565$° & 0.140\,km & 5°\\
 \paragraph{Area of interest.}
 The area of interest is Argentina's fishing area, a polygon with the twelve vertices of \cref{tab:aoi}.
 
-\begin{table}[ht]
+\begin{table}[t]
 \centering
 \caption{Area of interest (Argentina's fishing area)~\cite[Table~1]{FHSOH+24}, vertices in order.}\label{tab:aoi}
 \begin{tabular}{rrr@{\hspace{2cm}}rrr}
@@ -197,7 +184,7 @@ The mean one-hop ISL range over the day is 269\,km for ST2, 630\,km for CT8 and 
 
 \section{Architecture}\label{sec:architecture}
 
-MISSION produced tools and models for each of its axes: routing analysers, DTN stacks, energy-aware schedulers, fault-tree and attack-tree analyses, and the \modest toolset~\cite{HH14}.
+The MISSION partners contributed tools and models for energy and resources, reliability and resilience, and links and networks: energy-aware schedulers, fault-tree and attack-tree analyses, routing analysers, DTN stacks, and the \modest Toolset~\cite{HH14}.
 Each was developed and validated on its own scenario.
 The demonstrator wires them to one shared and physically faithful scenario.
 
@@ -206,7 +193,7 @@ The Contact Plan Designer (\cpd, D4.5 \#6~\cite{D45,D34,FM26}) turns a mission s
 Its outputs are the contact plan and the access and sunlight windows, together with the geometry behind them.
 These are exactly the inputs the other models need, so \cpd becomes the single source of truth for the scenario and the other models consume its exports (\cref{fig:architecture}).
 
-\begin{figure}[ht]
+\begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{architecture.pdf}
 \caption{Architecture of the demonstrator.
@@ -227,7 +214,7 @@ The artifact is a Docker Compose application with three services.
 Users explore the scenario in 3D, inspect the contact timeline and download every export.
 \item \texttt{lab}: a JupyterLab with the analysis tools installed (\modest, \storm~\cite{HJK+22} through stormpy, the scheduler, the attack-tree library, Fandango and the LoRaWAN throughput model).
 It holds one notebook per D4.5 model, written in the jupytext percent format so that the notebooks stay readable as plain Python files.
-\item \texttt{ud3tn}: a \udtn node~(D3TN), the target of the protocol fuzzing campaign of \cref{sec:comp:bpv7}.
+\item \texttt{ud3tn}: a \udtn node~(D3TN), the target of the protocol fuzzing campaign of \Cref{sec:comp:bpv7}.
 \end{itemize}
 The first two images carry the same SARE scenario files, and the notebooks regenerate them from the scenario generator, so a change of configuration propagates to every notebook.
 
@@ -236,10 +223,10 @@ The first two images carry the same SARE scenario files, and the notebooks regen
 \section{Components}\label{sec:components}
 
 \Cref{tab:components} maps the eleven D4.5 models to the notebooks of the demonstrator.
-Nine of them use the SARE scenario directly or through another model.
+Eight of them use the SARE scenario directly or through another model.
 The subsections below describe the role, inputs and outputs of each.
 
-\begin{table}[ht]
+\begin{table}[t]
 \centering
 \small
 \caption{D4.5 models in the demonstrator.}\label{tab:components}
@@ -276,7 +263,7 @@ The same scenario is preloaded in the \texttt{cpd} service for interactive explo
 Contact plan (satellite-to-station, inter-satellite and satellite-to-area accesses), sunlight windows per satellite, and plan metrics.
 \Cref{tab:contacts} summarises one day for the three configurations; \cpd computes each in about four seconds.
 
-\begin{table}[ht]
+\begin{table}[t]
 \centering
 \small
 \caption{\cpd contacts over one day (directed contacts, as \cpd emits them; mean duration in minutes).}\label{tab:contacts}
@@ -305,14 +292,14 @@ In the demonstrator it ties the link model to the energy model.
 
 \paragraph{Inputs and outputs.}
 The $A$ part becomes the link constraints of the \cpd scenario.
-The $P$ part becomes the power demands of the communication tasks in the scheduler configuration (\cref{sec:comp:scheduler}).
+The $P$ part becomes the power demands of the communication tasks in the scheduler configuration (\Cref{sec:comp:scheduler}).
 
 \subsection{Resource-aware scheduler (D4.5 \#3)}\label{sec:comp:scheduler}
 
 \paragraph{Role.}
 The dynamic-programming scheduler of D1.3~\cite{D13} computes an energy-aware, battery-safe activity plan.
 It models the battery with the kinetic battery model (KiBaM) or a linear model, and accounts for access windows, attitude changes and slewing, power demands, solar charging and state-of-charge limits.
-It covers the requirement of O4.6 that the mission be optimally scheduled for energy efficiency.
+It provides the energy-efficient scheduling of the mission.
 
 \paragraph{Notebook.}
 \nb{03-scheduler.py} runs the unchanged D1.3 scheduler on one SARE satellite with windows computed by \cpd: passes over CETT and Tolhuin (downlink), accesses to the area of interest (SAR acquisition) and ISL sessions.
@@ -320,7 +307,7 @@ The ISL of the swarm is available all day, and the scheduler only keeps task win
 SARE's own power budget is not public, so the spacecraft power and battery model stays the GomX-4A reference instance of D1.3, which is also the $P$ part of the transponder model.
 
 \paragraph{Inputs from the scenario.}
-Access windows and sunlight windows of the chosen satellite, in the STK report layout the scheduler reads (\cref{sec:integration}).
+Access windows and sunlight windows of the chosen satellite, in the STK report layout the scheduler reads (\Cref{sec:integration}).
 
 \paragraph{Outputs.}
 The schedule of activities, the battery state-of-charge trace and the plots of D1.3.
@@ -336,7 +323,7 @@ Starting from a depleted battery at 24.1\,Wh (58\%), the energy constraint becom
 RWTH modelled the SARE swarm (three satellites, two redundant ground stations) for fault analysis~\cite{MN26,Met25,D23}.
 Each satellite consists of a GSL, an ISL, a data sensor and the remaining core subsystems, and any satellite can take the leader role while it keeps a ground link.
 Model \#4 is a SysML architecture with fault-tree annotations for the SAFEST tool, and model \#5 is an AADL/SLIM model of nominal and error behaviour for the COMPASS tool.
-Together they cover the requirement of O4.6 that the mission reach the highest reliability.
+Together they provide the reliability analysis of the mission.
 
 \paragraph{Notebook.}
 SAFEST and COMPASS are third-party tools that the container cannot redistribute.
@@ -366,18 +353,18 @@ Under these assumptions a third ground station would improve the mission more th
 
 \paragraph{Role.}
 D3.3~\cite{D33} packages seven routing approaches for delay-tolerant networks with uncertain contacts, including the deep-reinforcement-learning approach GROGU~\cite{NCF25} listed as D4.5 \#7.
-The demonstrator runs two of them on the SARE contact plan: Lightweight Scheduler Sampling (LSS), a statistical model checking method, and tabular Q-learning (QL), both in the \modest toolset~\cite{HH14}.
+The demonstrator runs two of them on the SARE contact plan: Lightweight Scheduler Sampling (LSS), a statistical model checking method, and tabular Q-learning (QL), both in the \modest Toolset~\cite{HH14}.
 
 \paragraph{Notebook.}
 \nb{07-routing.py} converts the \cpd contact plan into a \modest model with the converter of D3.3 and runs LSS and QL on it.
 The flow carries one bundle from the follower LEO2 to the CETT station over a 6\,h window, with the satellites relaying over their ISLs.
 
 \paragraph{Inputs from the scenario.}
-The ION contact plan of \cpd, extended with a success probability per contact (\cref{sec:integration}).
+The ION contact plan of \cpd, extended with a success probability per contact (\Cref{sec:integration}).
 
 \paragraph{Outputs.}
 The best routing policy found and its estimated delivery probability, with a confidence interval.
-The success probabilities come from the component model of the fault tree (\cref{sec:integration}): 0.951 per ISL contact and 0.898 per ground contact, rounded to 0.95 and 0.90.
+The success probabilities come from the component model of the fault tree (\Cref{sec:integration}): 0.951 per ISL contact and 0.898 per ground contact, rounded to 0.95 and 0.90.
 With a single copy a failed transmission loses the bundle, so a route is worth the product of its contact probabilities.
 In this window LEO2 gets its own pass over CETT, so the optimal policy holds the bundle and downlinks directly.
 Relaying earlier over the ISL to another satellite passing over CETT multiplies the two probabilities.
@@ -389,7 +376,7 @@ With 30\,000 episodes it sometimes stops at the relay policy, so the learning bu
 LSS reports the best of the schedulers it samples, a lower bound on the optimum: it finds the relay policy for ST2 and CT8 and the direct one for ST8, where one of the five runs returned 0.771.
 When the ground-contact probability is swept over 0.6, 0.75, 0.9 and 0.99, QL follows the exact optimum within 0.005 in every case, and LSS stays at the relay value.
 
-\begin{table}[ht]
+\begin{table}[t]
 \centering
 \small
 \caption{Maximum delivery probability from LEO2 to CETT over 6\,h ($p_\mathrm{ISL}=0.95$, $p_\mathrm{GSL}=0.90$).
@@ -409,7 +396,7 @@ CT8 & 90 & 0.900 & 0.854--0.856 & 0.901--0.904\\
 
 \paragraph{Role.}
 IISG's model of a probabilistic saturating counter~\cite{D25,CZL+26} represents on-board hardware at the bit level, with transitions that can model errors induced by radiation.
-It brings the hardware level of O4.6 into the demonstrator.
+It adds the hardware level to the demonstrator.
 
 \paragraph{Notebook.}
 \nb{01-counter.py} analyses the \prism model with \storm through its Python bindings.
@@ -464,7 +451,7 @@ Three accepted cases deviate from RFC~9171: a primary block without CRC and with
 \paragraph{Role.}
 Model \#10 is an attack tree of three ways to compromise the availability of a CubeSat, adapted from~\cite{FVS21}.
 Model \#11 is a family of attack trees built from MITRE ATT\&CK campaigns, quantified with the cATM logic~\cite{NLSMB26,NLHS26}.
-They add a security view of the mission to the reliability view of \cref{sec:comp:faulttrees}.
+They add a security view of the mission to the reliability view of \Cref{sec:comp:faulttrees}.
 
 \paragraph{Notebook.}
 \nb{10-attack-trees.py} translates the CubeSat tree from its Galileo-based format into the Python attack-tree format of model \#11 automatically and computes its metrics with that library, fetched from its Zenodo artifact.
@@ -498,7 +485,7 @@ It cuts time at every contact boundary and every 10\,min, gives each ground stat
 \paragraph{Reliability to routing (WP2 to WP3).}
 The routing models need a success probability per contact, and the component model of the fault tree provides it.
 An ISL contact needs the Core and the ISL of both satellites, and a GSL contact needs the Core and the GSL of the satellite and the ground station.
-With the unavailabilities of \cref{sec:comp:faulttrees}, an ISL contact succeeds with probability $(0.995 \times 0.98)^2 = 0.951$ and a GSL contact with $0.995 \times 0.95 \times 0.95 = 0.898$.
+With the unavailabilities of \Cref{sec:comp:faulttrees}, an ISL contact succeeds with probability $(0.995 \times 0.98)^2 = 0.951$ and a GSL contact with $0.995 \times 0.95 \times 0.95 = 0.898$.
 Both notebooks read the same parameter file, so a change in the reliability assumptions of WP2 propagates to the routing analysis of WP3 on the same mission.
 
 \paragraph{Scenario to the DTN stack.}
@@ -513,12 +500,12 @@ The coverage of the area of interest by the satellites of the scenario drives th
 
 The online demonstrator, \emph{MISSION Control}, is a web page that shows the SARE day in 3D and lets a visitor play the role of the mission operator (\cref{fig:web}).
 It is available at \url{https://mission-project.eu/demonstrator/}.
-It needs no installation and no server-side computation: a bake script runs the pipeline of \cref{sec:components} once and writes its results as small data files (about 280\,kB), and the page reads only those files.
+It needs no installation and no server-side computation: a bake script runs the pipeline of \Cref{sec:components} once and writes its results as small data files (about 280\,kB), and the page reads only those files.
 Every model result on screen therefore comes from a model of the MOTS library.
 The page itself works out only the telemetry of each pass, from the satellite positions of \cpd and the X-band link budget of the SARE study~\cite{FHSOH+24}.
 A badge that stays on screen states that the results are precomputed with the library, and opens a list of which values are computed, which are chosen for illustration, and which belong to the game.
 
-\begin{figure}[ht]
+\begin{figure}[t]
 \centering
 \includegraphics[width=0.495\textwidth]{web-explore.jpg}\hfill
 \includegraphics[width=0.495\textwidth]{web-routing.jpg}
@@ -549,42 +536,53 @@ Its sources and the bake script are part of the demonstrator repository (\path{w
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\section{INVAP Test-Bed}\label{sec:invap}
+\section{Towards Validation on INVAP's Test-Bed}\label{sec:invap}
 
-O4.6 foresees the validation of the mission-level model in a modular, high-fidelity test-bed provided by INVAP, with hardware in the loop for GNC components.
-As agreed at the 18th General Assembly, this section describes such a test-bed and how the outputs of the demonstrator could enter it, without running tests on it.
+The outputs of the demonstrator are predictions about a mission: when its satellites have contact, how their batteries evolve, how much data arrives, and which failures the mission survives.
+INVAP has the expertise and the facilities to put such predictions to the test, from high-fidelity simulation with flight software and hardware in the loop to complete satellites.
+This section outlines how the demonstrator can be validated there.
 
 \paragraph{INVAP.}
-INVAP, the Argentinian state company based in San Carlos de Bariloche, designs, builds and tests satellites: the SAC series and the SAOCOM radar satellites of CONAE, and the ARSAT geostationary telecommunication satellites.
-Within MISSION it hosted the 2024 workshop from which the SARE case study grew~\cite{FHSOH+24}.
-The description below stays at the level of a typical hardware-in-the-loop facility for satellite development and draws on public information only.
-It makes no statement about the configuration, the procedures or the results of any INVAP facility.
+INVAP, the Argentinian state company based in San Carlos de Bariloche, has over 30 years of experience in space.
+It designs, builds, and tests complete satellites: the SAC series and the SAOCOM radar satellites of CONAE, and the ARSAT geostationary telecommunication satellites~\cite{INV25}.
+Its current platform for low Earth orbit supports X-band SAR payloads and inter-satellite links~\cite{INV25b}, two key technologies of the SARE swarm.
+Within MISSION, INVAP hosted the 2024 workshop from which the SARE case study grew~\cite{FHSOH+24}.
 
-\paragraph{Elements of the test-bed.}
-A test-bed of the kind foreseen in O4.6 closes the loop between flight hardware and simulated physics.
-It combines four elements.
+\paragraph{Test-bed.}
+The Dynamic Satellite Simulator (DSS)~\cite{NP26} is INVAP's digital twin platform for Earth observation missions in low Earth orbit.
+Four of its features make it a natural environment for validating the results of the demonstrator.
 \begin{itemize}[nosep]
-\item A real-time simulator of the space environment: orbit and attitude dynamics, Sun and Earth geometry, and the models of the sensors and actuators that close the GNC loop.
-\item Flight or flight-representative units in the loop, such as the on-board computer running the flight software and selected GNC sensors and actuators, connected to the simulator through their electrical interfaces.
-\item Links between the satellites and towards the ground, simulated or real, whose availability and quality the simulator controls.
-\item A ground segment that commands the satellites, receives their telemetry and runs the operational procedures.
+\item \emph{High-fidelity physics.}
+Detailed models of attitude and orbit, with environmental perturbations and realistic sensor and actuator dynamics, are combined with functional models of the power, thermal, communications, propulsion, and payload subsystems.
+\item \emph{Flight software in the loop.}
+An emulator of the flight processor executes the unmodified binary of the flight software.
+\item \emph{Hardware in the loop.}
+The simulated on-board buses can be bridged to physical ones, so that real equipment replaces its model without changes to the rest of the simulation.
+INVAP demonstrated this on a CAN bus with electrical ground support equipment.
+\item \emph{Ground control in the loop.}
+The simulator exposes the telecommand and telemetry interfaces of the real satellite, so that operators work with their nominal tools and procedures.
 \end{itemize}
-The elements are modular, so a campaign can replace a simulated unit with real hardware, or the reverse, as a development progresses.
+The DSS is modular, with models loaded as independent libraries, and its control interface can schedule commands and inject faults.
+INVAP uses it in the development of a current mission, where 81\% of the flight operations procedures were validated virtually before the hardware was integrated~\cite{NP26}.
+Beyond simulation, INVAP tests its satellites on engineering and flight models, and operates environmental test facilities for complete satellites in Bariloche jointly with ARSAT~\cite{INV25c}.
 
 \paragraph{Validation targets.}
-On such a test-bed a campaign checks a mission design under realistic conditions in four respects: the GNC algorithms and their hardware, the on-board software and its mode logic, the communication functions between satellites and with the ground, and the operational procedures, including the reaction to failures.
-The SARE swarm exercises all four.
-Its satellites keep a formation dictated by the leader, pass the leader role to a satellite that keeps a ground link, relay radar data over the ISLs and download it at two stations.
+SARE exercises the test-bed in four respects: the guidance, navigation, and control (GNC) algorithms and their hardware, the on-board software and its mode logic, the communication between satellites and with the ground, and the operational procedures, including the reaction to failures.
+Its satellites keep a formation dictated by the leader, pass the leader role to a satellite that keeps a ground link, relay radar data over the ISLs, and download it at two stations.
+INVAP names the extension of the DSS to constellations, with formation flying and other cooperative operations, as a direction for its future development~\cite{NP26}.
+SARE and its models provide a ready-made case study for this step.
 
 \paragraph{Interface with the demonstrator.}
-The demonstrator produces three artifacts that a test-bed campaign can consume directly, all as plain files.
+The demonstrator produces three kinds of input for a validation campaign, all as plain files.
 \begin{itemize}[nosep]
 \item The contact plan of the mission from \cpd, in the ION format that flight DTN stacks read, together with the STK-style access and sunlight reports of each satellite.
 \item The activity schedule of a satellite from the scheduler, with the predicted battery state-of-charge trace.
 \item The forwarding policy from the routing analysis, with its predicted delivery probability, and the minimal cut sets of the fault tree, which name the component failures worth injecting.
 \end{itemize}
-A campaign would load the contact plan and the schedule into the flight software under test, replay the day of the scenario, and compare three observations with the predictions of the models: the battery trace against the scheduler, the fraction of delivered data against the routing analysis, and the reaction to injected failures against the cut sets.
-Agreement validates the models on flight-representative hardware, and a disagreement points to the model assumption to revisit.
+For a single satellite, a campaign would turn the activity schedule into telecommands, open the ground link during the passes of the contact plan, and replay the day of the scenario on the DSS.
+The battery trace of the simulated power subsystem can then be compared with the prediction of the scheduler.
+With several satellites, the fraction of delivered data can be compared with the routing analysis, and the reaction to injected faults with the cut sets.
+Agreement validates the models against flight software and hardware, and a disagreement points to the model assumption to revisit.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -610,7 +608,7 @@ The repository holds the Compose file and the image definitions, the SARE scenar
 
 \paragraph{Licences.}
 The code of the demonstrator is released under the MIT licence, as are \cpd, the transponder model, the D1.3 scheduler, the D3.3 routing package and the LoRaWAN simulator.
-The \modest toolset is free of charge, but its licence does not permit redistribution.
+The \modest Toolset is free of charge, but its licence does not permit redistribution.
 The image therefore downloads it from its website when it is built, and the built image is not published.
 The attack-tree library of model \#11 is fetched from its Zenodo record at build time as well.
 SAFEST and COMPASS are third-party tools outside the image; their models and the fault trees they generate ship as files.
@@ -622,6 +620,7 @@ SAFEST and COMPASS are third-party tools outside the image; their models and the
 D4.6 integrates the results of MISSION in one demonstrator built around a single mission scenario.
 The SARE maritime-surveillance swarm, defined with INVAP and CONAE, connects the work packages: \cpd computes its contacts, the scheduler plans its energy use, the fault tree assesses its reliability and sets the success probability of its contacts, the routing models evaluate data delivery over its links, and the attack trees, the DTN grammar and the IoT model add security, protocol testing and data collection.
 All of it reuses models the consortium already delivered in D4.5, all of it runs from one container that anyone can start, and an online demonstrator opens it to anyone with a web browser.
+Its outputs are ready for a validation campaign on INVAP's test-bed.
 On SARE, the D1.3 scheduler plans a satellite's downlinks and ISL sessions on \cpd windows within its battery limits, Q-learning learns the optimal delivery policy of the contact plan, confirmed by exact model checking, while LSS bounds it from below, and the attack-tree analysis singles out the shared subtree \texttt{IGP} as the part worth hardening.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
