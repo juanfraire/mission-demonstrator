@@ -80,6 +80,6 @@ MIT for the code in this repository (see `LICENSE`). The model files under
 ## Citation
 
 Releases are archived on Zenodo: [10.5281/zenodo.25418623](https://doi.org/10.5281/zenodo.25418623)
-resolves to the latest one, and [10.5281/zenodo.25418624](https://doi.org/10.5281/zenodo.25418624)
-to version 1.0.0. `CITATION.cff` gives the reference, and GitHub's "Cite this
+resolves to the latest one, and [10.5281/zenodo.25419171](https://doi.org/10.5281/zenodo.25419171)
+to version 1.1.0, the one the D4.6 report describes. `CITATION.cff` gives the reference, and GitHub's "Cite this
 repository" button formats it.
