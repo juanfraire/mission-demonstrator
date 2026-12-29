@@ -21,7 +21,7 @@ services:
       dockerfile: docker/lab/Dockerfile
       args:
         CPD_REF: main
-        MODEST_VERSION: v3.1.315-g5c27830737
+        MODEST_VERSION: v3.1.316-g4eb76c5d9
     ports:
       - "8888:8888"
     volumes:

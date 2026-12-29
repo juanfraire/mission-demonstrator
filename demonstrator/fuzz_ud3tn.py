@@ -295,8 +295,21 @@ def aap2_alive(node: Node) -> bool:
         return False
 
 
+def export_plan(path: Path = IONRC) -> Path:
+    """Write the ST2 contact plan as notebook 00 does, for a run without that notebook."""
+    from cpd.io import write_ion
+
+    from . import plan as P, sare
+    scenario = sare.write(REPO / "out" / "scenario" / "sare-st2.yaml", formation="ST", sep_deg=2)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_ion(P.network_plan(P.compute(scenario)), path)
+    return path
+
+
 def ion_contacts(path: Path = IONRC, station: int = STATION) -> dict[int, list[tuple]]:
     """{satellite: [(start s, end s, rate B/s), ...]} for the station, from an ionrc."""
+    if path == IONRC and not path.exists():
+        export_plan(path)
     out = collections.defaultdict(list)
     for line in path.read_text().splitlines():
         p = line.split()
@@ -360,22 +373,27 @@ class Harness:
         threading.Thread(target=self._sink, daemon=True).start()
 
     def _listen(self, srv, eid):
-        from pyd3tn.mtcp import MTCPSocket
+        # one thread per connection: a node that already ran a campaign also reconnects
+        # for its earlier contacts, and that idle connection must not block the live one
         while not self._stop.is_set():
             try:
                 conn, _ = srv.accept()
             except OSError:
                 continue
-            m = MTCPSocket(conn, timeout=None)
-            conn.settimeout(1.0)
-            while not self._stop.is_set():
-                try:
-                    self.received[eid].append(m.recv_bundle())
-                except TimeoutError:
-                    continue
-                except Exception:
-                    break
-            conn.close()
+            threading.Thread(target=self._receive, args=(conn, eid), daemon=True).start()
+
+    def _receive(self, conn, eid):
+        from pyd3tn.mtcp import MTCPSocket
+        m = MTCPSocket(conn, timeout=None)
+        conn.settimeout(1.0)
+        while not self._stop.is_set():
+            try:
+                self.received[eid].append(m.recv_bundle())
+            except TimeoutError:
+                continue
+            except Exception:
+                break
+        conn.close()
 
     def _sink(self):
         from ud3tn_utils.aap2 import ResponseStatus

@@ -130,7 +130,7 @@ why = F.reachable(node)
 if why:
     print(f"Skipping the campaign: {why}.\n"
           "Start the node with `docker compose up -d ud3tn` (from the lab container it is "
-          "reached as `ud3tn`, from the host as 127.0.0.1) and run notebook 00 first.")
+          "reached as `ud3tn`, from the host as 127.0.0.1).")
     summary = None
 else:
     summary = F.campaign(N_FUZZ, SEED, node, progress=False)
